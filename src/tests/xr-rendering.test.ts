@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Scene } from "three";
 import { describe, expect, it, vi } from "vitest";
-import { createSceneFoundation } from "./scene.ts";
-import { createXRRenderingLifecycle } from "./xr-rendering.ts";
+import { createSceneFoundation } from "../scene.ts";
+import { createXRRenderingLifecycle } from "../xr-rendering.ts";
 
 function createSession(
   requestReferenceSpace = vi.fn().mockResolvedValue({}),

@@ -1,8 +1,8 @@
 import { waitFor } from "@testing-library/dom";
 import { describe, expect, it, vi } from "vitest";
-import { createWebXRCapabilityService } from "./webxr-capabilities.ts";
-import { createWebXRSessionService } from "./webxr-sessions.ts";
-import { createVrEntryAction } from "./vr-entry-action.ts";
+import { createWebXRCapabilityService } from "../webxr-capabilities.ts";
+import { createWebXRSessionService } from "../webxr-sessions.ts";
+import { createVrEntryAction } from "../vr-entry-action.ts";
 
 function createSession(): XRSession {
   const session = new EventTarget();

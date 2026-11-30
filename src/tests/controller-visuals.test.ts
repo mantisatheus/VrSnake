@@ -1,7 +1,7 @@
 import { Group, Scene, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { XRGripSpace } from "three";
-import { createTrackedControllers } from "./controller-visuals.ts";
+import { createTrackedControllers } from "../controller-visuals.ts";
 
 function createGrip() {
   const group = new Group();

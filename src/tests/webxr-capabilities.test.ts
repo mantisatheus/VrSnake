@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWebXRCapabilityService } from "./webxr-capabilities.ts";
+import { createWebXRCapabilityService } from "../webxr-capabilities.ts";
 
 describe("createWebXRCapabilityService", () => {
   it("reports checking while querying immersive VR support", async () => {

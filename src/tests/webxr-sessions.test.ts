@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWebXRSessionService } from "./webxr-sessions.ts";
+import { createWebXRSessionService } from "../webxr-sessions.ts";
 
 function createSession(): XRSession {
   const session = new EventTarget();

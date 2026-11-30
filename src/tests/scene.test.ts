@@ -6,7 +6,7 @@ import {
   Scene,
 } from "three";
 import { describe, expect, it } from "vitest";
-import { createSceneFoundation, createCube } from "./scene.ts";
+import { createSceneFoundation, createCube } from "../scene.ts";
 
 describe("createSceneFoundation", () => {
   it("creates a scene, perspective camera, and environment light", () => {
