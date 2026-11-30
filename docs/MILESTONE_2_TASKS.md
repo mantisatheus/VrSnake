@@ -2,16 +2,16 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: No M2 task is approved. Checklist boxes track implementation completion.
+Status: M2-01 is approved and complete. M2-02 through M2-05 remain pending.
 
 ## M2-01: Define the minimal six-axis snake state
 
-Approval: Pending.
+Approval: Approved.
 
-- [ ] Define grid position and six axis-aligned movement directions in meter-based world coordinates.
-- [ ] Define the initial state with one 5 cm segment resting on the floor.
-- [ ] Set the initial direction to world-right (+X).
-- [ ] Test initial position, direction, and one-segment length.
+- [x] Define grid coordinates and six axis-aligned movement directions.
+- [x] Define the initial state with one 5 cm segment resting on the floor.
+- [x] Set the initial direction to world-right (+X).
+- [x] Test initial position, direction, and one-segment length.
 
 Acceptance criteria:
 

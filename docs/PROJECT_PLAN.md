@@ -168,9 +168,9 @@ Acceptance criteria:
 
 ## Active Task
 
-None approved.
+None.
 
-Milestone 1 is implemented and its task list is unchanged. Milestone 2 is the first playable VR prototype. No Milestone 2 task is approved; wait for explicit selection of one task ID before implementation begins.
+Milestone 1 is implemented and its task list is unchanged. M2-01 is complete. M2-02 is next in the suggested order and requires explicit approval before implementation.
 
 ## Backlog
 
