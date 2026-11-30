@@ -42,6 +42,7 @@ The game logic must remain independent of rendering and is exercised with automa
 - Score and best score
 - Wall and self-collision
 - Pause, resume, and restart
+- Sound effects for core gameplay and menu actions
 - WebXR entry and exit
 - Primary directional control through a VR controller
 - Controller pause and restart actions
@@ -54,7 +55,7 @@ The game logic must remain independent of rendering and is exercised with automa
 - Accounts and remote leaderboards
 - Hand tracking or advanced gesture recognition
 - Voice controls
-- Audio assets and procedural sound
+- Music and voice-over
 - Backend services
 - Analytics and monetization
 
@@ -122,22 +123,87 @@ Prototype rules:
 
 - Use meter-based world units with +X right, +Y up, and +Z depth; each snake segment is a 5 cm cube.
 - Start with one segment resting on a horizontal floor plane, with its bottom face at floor level.
+- Use the `local-floor` WebXR reference space so the scene floor aligns with the tracked floor.
 - Begin moving in world-right (+X) automatically, one cell every 0.5 seconds.
 - Support all six axis-aligned movement directions.
 - On a WebXR `select` action, quantize the controller's world-space forward direction to the nearest axis and commit that direction on the next movement tick.
+- Preview the aimed direction with a laser ray from the snake head before selection.
 - Do not add walls, boundaries, targets, growth, scoring, or game-over behavior in this milestone.
 
 Acceptance criteria:
 
 - The prototype starts with one 5 cm cube on the floor, moving world-right every 0.5 seconds.
+- The immersive scene uses the tracked floor as world Y=0.
 - Each movement advances exactly one 5 cm cell; timing does not depend on frame rate.
 - A WebXR `select` action commits the nearest axis-aligned direction, applied at the next movement tick.
+- The laser preview follows the aimed direction without changing game state before selection.
 - Controller pose changes without an interaction do not change the snake's direction.
 - No walls or boundary behavior constrain movement.
 - The game is rendered and playable in an immersive XR session; the desktop scene is not a gameplay target.
 - Focused tests cover initial state, tick timing, six-axis direction changes, and mocked controller input.
 
 Detailed tasks: [MILESTONE_2_TASKS.md](MILESTONE_2_TASKS.md).
+
+### Milestone 3: Targets, Score, and Game Over
+
+Goal: complete the core run loop by letting the player collect targets, grow the snake, score points, and reach a clear game-over state.
+
+Tasks:
+
+- [ ] Define arena dimensions and the grid cells considered inside the arena.
+- [ ] Place a visible target on an unoccupied grid cell and replace it after collection.
+- [ ] Grow the snake and increase the score when its head reaches a target.
+- [ ] Track the best score across completed runs.
+- [ ] Detect arena-boundary and self-collisions and transition gameplay to game over.
+- [ ] Display the current score and game-over state in immersive gameplay.
+- [ ] Test target placement, collection, growth, scoring, collision, and game-over behavior.
+
+Acceptance criteria:
+
+- Targets never spawn inside the snake or outside the defined arena.
+- Collecting a target grows the snake and increments the score once.
+- A new best score is recorded when a run exceeds the previous best.
+- Boundary or self-collision stops movement and enters a visible game-over state.
+- Core rules remain independent of rendering and WebXR APIs.
+- Focused tests cover normal play and collision edge cases.
+
+### Milestone 4: Menus and Run Controls
+
+Goal: provide an accessible menu flow for starting and managing game runs.
+
+Tasks:
+
+- [ ] Add a main menu with a clear action to begin an immersive run.
+- [ ] Add pause and resume actions that stop and continue gameplay without duplicate movement loops.
+- [ ] Add restart and return-to-menu actions, resetting run state and score where appropriate.
+- [ ] Provide accessible labels, status announcements, and basic comfort settings including reduced-motion support.
+- [ ] Test menu navigation and run-control behavior with mocked XR sessions.
+
+Acceptance criteria:
+
+- Players can start, pause, resume, restart, and leave a run through clear menu actions.
+- Pausing stops movement; resuming continues the same run; restarting begins a fresh run.
+- Menu and status UI remain usable with supported assistive technology.
+- Comfort settings are available from the menu and reduced-motion behavior is respected.
+- Tests cover state transitions and prevent duplicate movement loops.
+
+### Milestone 5: Sound Effects
+
+Goal: add restrained audio feedback for important gameplay and menu events.
+
+Tasks:
+
+- [ ] Add sound effects for target collection, game over, and key menu actions.
+- [ ] Start or resume audio only after an appropriate user gesture.
+- [ ] Provide a way to mute or re-enable sound.
+- [ ] Test sound triggers and mute behavior through a mocked audio interface.
+
+Acceptance criteria:
+
+- Audio feedback corresponds to the relevant gameplay or menu event and does not alter game rules.
+- Muted audio produces no playback; sound can be re-enabled.
+- Audio setup failures are surfaced without preventing gameplay.
+- Tests verify event-to-sound mapping and mute behavior.
 
 ## Approved Task Template
 
@@ -170,14 +236,12 @@ Acceptance criteria:
 
 None.
 
-Milestone 1 is implemented and its task list is unchanged. M2-01 through M2-03 are complete. M2-04 is next in the suggested order and requires explicit approval before implementation.
+Milestone 1 is implemented. M2-01 through M2-06 are complete. Milestone 3 is the next planned milestone and requires explicit approval before implementation.
 
 ## Backlog
 
-- Decide final arena dimensions and boundary behavior if the prototype later grows beyond its wall-free scope.
 - Choose target browser and headset support matrix.
 - Define default VR comfort settings.
-- Determine whether target placement is deterministic in tests.
 
 ## Basic Rules
 
