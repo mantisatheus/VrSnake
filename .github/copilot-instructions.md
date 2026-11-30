@@ -8,7 +8,7 @@ This is a Vite web project written in TypeScript.
 - Stage only files belonging to that task.
 - Before committing, verify the staged diff and exclude unrelated working-tree changes.
 - Do not implement an unapproved task.
-- Implement only the selected task and stop after validation.
+- When the user approves multiple task IDs together, record each approval and implement those tasks sequentially, with a separate validation and commit for each.
 
 - Keep implementation in `src/` and static public assets in `public/`.
 - Use modern TypeScript and browser APIs.
@@ -25,11 +25,11 @@ This is a Vite web project written in TypeScript.
 
 ## Task workflow
 
-- Select exactly one task ID and approve it before implementation.
+- The user may approve one or more specific task IDs at once; no task is approved implicitly.
 - Add or update a focused test that describes observable behavior before the implementation.
 - Confirm the test fails for missing behavior where practical.
-- Implement only the selected task; do not add backlog scope.
+- Implement only approved tasks, in the order listed; do not add backlog scope.
 - Run `npm run test`, `npm run check`, and `npm run build` after implementation.
 - Review the diff and commit the task as one separate conventional commit.
 - Verify the commit and working tree before starting the next task.
-- Stop after validation and wait for approval before the next task.
+- After each task is validated and committed, continue only if the next task was included in the user's explicit batch approval; otherwise stop and wait for approval.

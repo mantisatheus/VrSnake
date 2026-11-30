@@ -98,4 +98,4 @@ Acceptance criteria:
 4. M2-04: Change direction through controller pointing.
 5. M2-05: Connect the prototype to immersive XR rendering.
 
-Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. Select and approve exactly one task ID before implementation; do not treat these planning checkboxes as implementation approval.
+Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.
