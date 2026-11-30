@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { Quaternion, Vector3, type Object3D } from "three";
 import type { SnakeDirection } from "./game-state.ts";
 
 export type ControllerDirectionSelection = (direction: SnakeDirection) => void;
@@ -6,6 +6,11 @@ export type ControllerDirectionSelection = (direction: SnakeDirection) => void;
 export interface PendingDirection {
   select(direction: SnakeDirection): void;
   consume(): SnakeDirection | undefined;
+}
+
+export function getControllerForward(controller: Object3D): Vector3 {
+  const worldRotation = controller.getWorldQuaternion(new Quaternion());
+  return new Vector3(0, 0, -1).applyQuaternion(worldRotation).normalize();
 }
 
 export function quantizeControllerForward(
@@ -48,23 +53,25 @@ export function createPendingDirection(): PendingDirection {
 }
 
 export function attachControllerDirectionSelect(
-  session: XRSession,
-  getForward: (inputSource: XRInputSource) => Vector3,
+  controller: Object3D,
   onDirectionSelected: ControllerDirectionSelection,
 ): () => void {
-  const onSelect = (event: Event) => {
-    const xrEvent = event as XRInputSourceEvent;
-    const forward = getForward(xrEvent.inputSource);
-    if (
-      !Number.isFinite(forward.x)
-      || !Number.isFinite(forward.y)
-      || !Number.isFinite(forward.z)
-    ) {
-      return;
-    }
-    onDirectionSelected(quantizeControllerForward(forward));
+  const onSelect = () => {
+    onDirectionSelected(
+      quantizeControllerForward(getControllerForward(controller)),
+    );
   };
 
-  session.addEventListener("select", onSelect);
-  return () => session.removeEventListener("select", onSelect);
+  const eventTarget = controller as Object3D & {
+    addEventListener(
+      type: string,
+      listener: (event: { type: string }) => void,
+    ): void;
+    removeEventListener(
+      type: string,
+      listener: (event: { type: string }) => void,
+    ): void;
+  };
+  eventTarget.addEventListener("select", onSelect);
+  return () => eventTarget.removeEventListener("select", onSelect);
 }

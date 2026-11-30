@@ -1,6 +1,14 @@
-import { Vector3, type Scene } from "three";
-import { attachControllerDirectionSelect, createPendingDirection } from "./controller-direction.ts";
-import { createInitialSnakeState, GRID_CELL_SIZE_METERS, type SnakeDirection, type SnakeState } from "./game-state.ts";
+import { type Object3D, type Scene } from "three";
+import {
+  attachControllerDirectionSelect,
+  createPendingDirection,
+} from "./controller-direction.ts";
+import {
+  createInitialSnakeState,
+  GRID_CELL_SIZE_METERS,
+  type SnakeDirection,
+  type SnakeState,
+} from "./game-state.ts";
 import { advanceSnake, createMovementLoop } from "./snake-movement.ts";
 
 export interface XRSnakeGameplay {
@@ -12,7 +20,7 @@ export interface XRSnakeGameplay {
 
 export function createXRSnakeGameplay(
   scene: Scene,
-  getControllerForward?: (inputSource: XRInputSource) => Vector3,
+  controllers: readonly Object3D[],
 ): XRSnakeGameplay {
   let state = createInitialSnakeState();
   let disposeSelect: (() => void) | undefined;
@@ -26,17 +34,14 @@ export function createXRSnakeGameplay(
   });
 
   return {
-    start(session) {
+    start(_session) {
       if (disposeSelect) {
         disposeSelect();
       }
-      if (getControllerForward) {
-        disposeSelect = attachControllerDirectionSelect(
-          session,
-          getControllerForward,
-          pending.select,
-        );
-      }
+      const removeListeners = controllers.map((controller) =>
+        attachControllerDirectionSelect(controller, pending.select),
+      );
+      disposeSelect = () => removeListeners.forEach((remove) => remove());
       movement.start();
     },
     stop() {

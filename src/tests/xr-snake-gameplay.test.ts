@@ -11,7 +11,7 @@ describe("XR snake gameplay", () => {
   it("starts and stops movement without resetting state", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
-    const gameplay = createXRSnakeGameplay(foundation.scene);
+    const gameplay = createXRSnakeGameplay(foundation.scene, []);
 
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.start(new EventTarget() as unknown as XRSession);
@@ -28,7 +28,7 @@ describe("XR snake gameplay", () => {
 
   it("applies a queued direction on the next tick", () => {
     vi.useFakeTimers();
-    const gameplay = createXRSnakeGameplay(new Scene());
+    const gameplay = createXRSnakeGameplay(new Scene(), []);
 
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.selectDirection("positiveY");

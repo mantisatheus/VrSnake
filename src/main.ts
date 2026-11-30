@@ -1,4 +1,4 @@
-import { Vector3, WebGLRenderer } from "three";
+import { WebGLRenderer } from "three";
 import "./style.css";
 import { createTrackedControllers } from "./controller-visuals.ts";
 import { createSceneFoundation } from "./scene.ts";
@@ -20,20 +20,12 @@ if (app) {
     );
     const renderer = new WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    const controllers = createTrackedControllers(foundation.scene, (index) =>
+    createTrackedControllers(foundation.scene, (index) =>
       renderer.xr.getControllerGrip(index),
     );
-    const gameplay = createXRSnakeGameplay(
-      foundation.scene,
-      (inputSource) => {
-        const index = inputSource.handedness === "right" ? 1 : 0;
-        const grip = controllers.controllers[index]?.grip;
-        if (!grip) {
-          return new Vector3(0, 0, -1);
-        }
-        return grip.getWorldDirection(new Vector3());
-      },
-    );
+    const targetRays = [0, 1].map((index) => renderer.xr.getController(index));
+    targetRays.forEach((targetRay) => foundation.scene.add(targetRay));
+    const gameplay = createXRSnakeGameplay(foundation.scene, targetRays);
 
     const resize = () => {
       const width = window.innerWidth;
