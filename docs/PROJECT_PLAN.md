@@ -20,18 +20,15 @@ The gameplay loop is:
 
 ### Primary experience
 
-- WebXR-compatible desktop and mobile browsers
-- Head-mounted devices and supported controllers
+- WebXR-compatible headsets and supported controllers
 - Immersive VR session with a virtual play area
 
-### Browser fallback experience
+### Development and test harness
 
-- Desktop 3D browser view
-- Keyboard controls for development and accessibility
-- Mouse or on-screen controls where practical
-- The same 3D engine and game state as the VR experience
+- The existing desktop 3D scene supports development and automated tests only.
+- Desktop gameplay, keyboard controls, and on-screen gameplay controls are out of scope for now.
 
-The game logic must remain independent of rendering. The browser fallback and WebXR views share one tested 3D rules engine.
+The game logic must remain independent of rendering and is exercised with automated tests and the immersive WebXR experience.
 
 ## Initial Release Scope
 
@@ -45,7 +42,6 @@ The game logic must remain independent of rendering. The browser fallback and We
 - Score and best score
 - Wall and self-collision
 - Pause, resume, and restart
-- Keyboard controls for browser development and fallback
 - WebXR entry and exit
 - Primary directional control through a VR controller
 - Controller pause and restart actions
@@ -53,6 +49,7 @@ The game logic must remain independent of rendering. The browser fallback and We
 
 ### Excluded from the initial release
 
+- Desktop gameplay, keyboard controls, and on-screen gameplay controls (deferred; the desktop scene remains a development and test harness)
 - Multiplayer or network synchronization
 - Accounts and remote leaderboards
 - Hand tracking or advanced gesture recognition
@@ -137,7 +134,7 @@ Acceptance criteria:
 - A WebXR `select` action commits the nearest axis-aligned direction, applied at the next movement tick.
 - Controller pose changes without an interaction do not change the snake's direction.
 - No walls or boundary behavior constrain movement.
-- The same game state is rendered in desktop and immersive sessions.
+- The game is rendered and playable in an immersive XR session; the desktop scene is not a gameplay target.
 - Focused tests cover initial state, tick timing, six-axis direction changes, and mocked controller input.
 
 Detailed tasks: [MILESTONE_2_TASKS.md](MILESTONE_2_TASKS.md).

@@ -69,18 +69,19 @@ Acceptance criteria:
 - Vertical as well as horizontal directions are supported.
 - Controller mapping has focused automated tests independent of headset hardware.
 
-## M2-05: Connect the prototype to desktop and XR rendering
+## M2-05: Connect the prototype to immersive XR rendering
 
 Approval: Pending.
 
-- [ ] Render the same snake state in desktop and immersive XR sessions.
+- [ ] Render the snake state in the immersive XR session.
 - [ ] Connect movement ticks and controller direction changes to the rendered scene.
 - [ ] Preserve the current game state when entering and exiting an XR session.
-- [ ] Test the integrated desktop and mocked-XR paths.
+- [ ] Test the integrated mocked-XR path.
 
 Acceptance criteria:
 
-- The prototype is playable in the existing desktop scene and an immersive session.
+- The prototype is playable in an immersive session.
+- The existing desktop scene is used only as a development and test harness, not as a gameplay target.
 - The displayed snake position matches the game state.
 - Entering or exiting XR does not reset the snake or create duplicate movement loops.
 - No walls, boundary behavior, targets, growth, scoring, or game-over behavior are introduced.
@@ -92,6 +93,6 @@ Acceptance criteria:
 2. M2-02: Implement fixed 0.5-second movement.
 3. M2-03: Render the floor and snake segment.
 4. M2-04: Change direction through controller pointing.
-5. M2-05: Connect the prototype to desktop and XR rendering.
+5. M2-05: Connect the prototype to immersive XR rendering.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. Select and approve exactly one task ID before implementation; do not treat these planning checkboxes as implementation approval.
