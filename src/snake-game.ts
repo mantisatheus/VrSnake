@@ -66,6 +66,7 @@ export function advanceSnakeGame(
   const selfCollision = snake.segments
     .slice(1)
     .some((segment) => samePosition(nextHead, segment));
+  const belowFloor = nextHead.y < 0;
   const score = state.score + Number(collected);
 
   return {
@@ -75,7 +76,7 @@ export function advanceSnakeGame(
       : state.target,
     score,
     bestScore: Math.max(state.bestScore, score),
-    status: selfCollision ? "game-over" : "playing",
+    status: selfCollision || belowFloor ? "game-over" : "playing",
   };
 }
 

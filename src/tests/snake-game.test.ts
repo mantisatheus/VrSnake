@@ -124,10 +124,29 @@ describe("snake game over", () => {
     expect(next.snake.segments).toHaveLength(state.snake.segments.length);
   });
 
+  it("ends the run when the snake moves below floor level", () => {
+    const state: SnakeGameState = {
+      snake: {
+        segments: [{ x: 0, y: 0, z: 0 }],
+        direction: "negativeY",
+      },
+      target: { x: 100, y: 100, z: 100 },
+      score: 2,
+      bestScore: 4,
+      status: "playing",
+    };
+
+    const ended = advanceSnakeGame(state);
+
+    expect(ended.status).toBe("game-over");
+    expect(ended.snake.segments[0]).toEqual({ x: 0, y: -1, z: 0 });
+    expect(advanceSnakeGame(ended)).toEqual(ended);
+  });
+
   it("does not end a run for traveling far on the unbounded grid", () => {
     const state: SnakeGameState = {
       snake: {
-        segments: [{ x: 1_000_000, y: -1_000_000, z: 1_000_000 }],
+        segments: [{ x: 1_000_000, y: 0, z: 1_000_000 }],
         direction: "positiveX",
       },
       target: { x: 0, y: 0, z: 0 },
@@ -157,6 +176,30 @@ describe("snake game over", () => {
       target: { x: 100, y: 100, z: 100 },
       score: 3,
       bestScore: 5,
+      status: "playing",
+    };
+    const loop = createSnakeGameLoop(state);
+
+    loop.start();
+    vi.advanceTimersByTime(500);
+    const ended = loop.getState();
+
+    expect(ended.status).toBe("game-over");
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(1000);
+    expect(loop.getState()).toEqual(ended);
+  });
+
+  it("stops future timer ticks after crossing below the floor", () => {
+    vi.useFakeTimers();
+    const state: SnakeGameState = {
+      snake: {
+        segments: [{ x: 0, y: 0, z: 0 }],
+        direction: "negativeY",
+      },
+      target: { x: 100, y: 100, z: 100 },
+      score: 0,
+      bestScore: 0,
       status: "playing",
     };
     const loop = createSnakeGameLoop(state);

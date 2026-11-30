@@ -41,19 +41,21 @@ Acceptance criteria:
 - Game rules and score updates remain independent of DOM, rendering, and WebXR.
 - Collection, growth, and scoring have focused automated tests.
 
-## M3-03: End a run on self-collision
+## M3-03: End a run on self-collision or floor breach
 
 Approval: Approved.
 
 - [x] Detect when the moved snake head overlaps a segment that remains occupied after tail movement and growth are applied.
 - [x] Transition the run to a game-over state on self-collision.
+- [x] Transition the run to a game-over state when the head moves below floor level.
 - [x] Stop future movement ticks after game over.
-- [x] Keep movement unbounded; do not add walls or boundary collisions.
+- [x] Keep horizontal and depth movement unbounded; do not add walls or arena boundaries.
 
 Acceptance criteria:
 
 - Self-collision against a segment that remains occupied after the tick ends the run and prevents further movement.
-- Moving through any position on the unbounded grid does not cause game over by itself.
+- Moving below floor level ends the run and prevents further movement.
+- Moving horizontally or in depth has no boundary limit.
 - Collision and game-over rules remain independent of rendering and WebXR.
 - Self-collision and stopped-loop behavior have focused tests.
 
