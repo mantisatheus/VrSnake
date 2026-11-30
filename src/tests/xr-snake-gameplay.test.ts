@@ -1,7 +1,14 @@
-import { Scene } from "three";
+import { Group, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSceneFoundation } from "../scene.ts";
 import { createXRSnakeGameplay } from "../xr-snake-gameplay.ts";
+
+function dispatchSelect(controller: Group): void {
+  const eventTarget = controller as unknown as {
+    dispatchEvent(event: { type: string }): void;
+  };
+  eventTarget.dispatchEvent({ type: "select" });
+}
 
 describe("XR snake gameplay", () => {
   afterEach(() => {
@@ -38,5 +45,82 @@ describe("XR snake gameplay", () => {
       segments: [{ x: 0, y: 1, z: 0 }],
       direction: "positiveY",
     });
+  });
+
+  it("previews the aimed direction from the head without changing game state", () => {
+    const scene = createSceneFoundation().scene;
+    const controller = new Group();
+    const gameplay = createXRSnakeGameplay(scene, [controller]);
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.update();
+
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      new Vector3(0, 1, 0),
+    );
+    controller.updateMatrixWorld(true);
+    gameplay.update();
+
+    const ray = scene.getObjectByName("VrSnake direction preview ray");
+    expect(ray).toBeDefined();
+    expect(ray?.visible).toBe(true);
+    expect(ray?.position.toArray()).toEqual([0, 0.525, 0]);
+    expect(
+      new Vector3(0, 1, 0).applyQuaternion(ray!.quaternion).toArray(),
+    ).toEqual([0, 1, 0]);
+    expect(gameplay.getState()).toEqual({
+      segments: [{ x: 0, y: 0, z: 0 }],
+      direction: "positiveX",
+    });
+
+    gameplay.stop();
+    expect(ray?.visible).toBe(false);
+  });
+
+  it("commits the previewed direction only on select and keeps the ray at the head", () => {
+    vi.useFakeTimers();
+    const foundation = createSceneFoundation();
+    const controller = new Group();
+    const gameplay = createXRSnakeGameplay(foundation.scene, [controller]);
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      new Vector3(0, 0, 1),
+    );
+    controller.updateMatrixWorld(true);
+    gameplay.update();
+
+    dispatchSelect(controller);
+    expect(gameplay.getState().direction).toBe("positiveX");
+    vi.advanceTimersByTime(500);
+
+    const ray = foundation.scene.getObjectByName("VrSnake direction preview ray");
+    expect(gameplay.getState()).toEqual({
+      segments: [{ x: 0, y: 0, z: 1 }],
+      direction: "positiveZ",
+    });
+    expect(ray?.position.toArray()).toEqual([0, 0.025, 0.55]);
+  });
+
+  it("previews the controller whose aim changes", () => {
+    const scene = createSceneFoundation().scene;
+    const controllers = [new Group(), new Group()];
+    const gameplay = createXRSnakeGameplay(scene, controllers);
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.update();
+
+    controllers[1].quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      new Vector3(-1, 0, 0),
+    );
+    controllers[1].updateMatrixWorld(true);
+    gameplay.update();
+
+    const ray = scene.getObjectByName("VrSnake direction preview ray");
+    expect(
+      new Vector3(0, 1, 0)
+        .applyQuaternion(ray!.quaternion)
+        .distanceTo(new Vector3(-1, 0, 0)),
+    ).toBeCloseTo(0);
   });
 });

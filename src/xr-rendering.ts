@@ -20,6 +20,7 @@ export interface XRRenderingLifecycle {
 export interface XRGameplayLifecycle {
   start(session: XRSession): void;
   stop(): void;
+  update?(): void;
 }
 
 export function createXRRenderingLifecycle(
@@ -43,7 +44,10 @@ export function createXRRenderingLifecycle(
           throw new Error("The XR session did not provide a reference space.");
         }
         gameplay?.start(session);
-        renderer.setAnimationLoop(() => renderer.render(scene, camera));
+        renderer.setAnimationLoop(() => {
+          gameplay?.update?.();
+          renderer.render(scene, camera);
+        });
       } catch (error) {
         renderer.setAnimationLoop(null);
         throw error;

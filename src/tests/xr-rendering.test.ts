@@ -52,8 +52,9 @@ describe("createXRRenderingLifecycle", () => {
     const gameplay = {
       start: vi.fn(),
       stop: vi.fn(),
+      update: vi.fn(),
     };
-    const { renderer } = createRenderer();
+    const { renderer, frameCallback } = createRenderer();
     const lifecycle = createXRRenderingLifecycle(
       renderer,
       new Scene(),
@@ -64,6 +65,8 @@ describe("createXRRenderingLifecycle", () => {
 
     await lifecycle.start(session);
     expect(gameplay.start).toHaveBeenCalledExactlyOnceWith(session);
+    frameCallback()?.(0, {} as XRFrame);
+    expect(gameplay.update).toHaveBeenCalledOnce();
 
     lifecycle.stop();
     expect(gameplay.stop).toHaveBeenCalledOnce();

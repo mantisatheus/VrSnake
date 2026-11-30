@@ -2,7 +2,7 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: M2-01 through M2-05 are complete.
+Status: M2-01 through M2-06 are complete.
 
 ## M2-01: Define the minimal six-axis snake state
 
@@ -90,6 +90,24 @@ Acceptance criteria:
 - No walls, boundary behavior, targets, growth, scoring, or game-over behavior are introduced.
 - Focused smoke tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
+## M2-06: Preview the selected direction with a head laser
+
+Approval: Approved.
+
+- [x] Show a visible laser ray from the snake head along the controller's currently aimed, quantized direction.
+- [x] Update the preview as the controller pose changes, before a `select` action.
+- [x] Keep the snake state unchanged until `select` queues the direction for the next movement tick.
+- [x] Keep the ray aligned to the head as the snake moves and hide it outside immersive gameplay.
+- [x] Test preview direction, head alignment, and selection behavior without headset hardware.
+
+Acceptance criteria:
+
+- The immersive scene shows a laser ray originating at the snake head and pointing along one of the six grid directions.
+- Aiming updates the preview without changing the snake's direction or position.
+- A `select` action commits the currently previewed direction for the next movement tick.
+- The preview follows the snake head during movement and is hidden when immersive gameplay stops.
+- The preview is updated on XR animation frames and has focused automated tests.
+
 ## Suggested execution order
 
 1. M2-01: Define the minimal six-axis snake state.
@@ -97,5 +115,6 @@ Acceptance criteria:
 3. M2-03: Render the floor and snake segment.
 4. M2-04: Change direction through controller pointing.
 5. M2-05: Connect the prototype to immersive XR rendering.
+6. M2-06: Preview the selected direction with a head laser.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.
