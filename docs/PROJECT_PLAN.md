@@ -130,14 +130,6 @@ Prototype rules:
 - On a WebXR `select` action, quantize the controller's world-space forward direction to the nearest axis and commit that direction on the next movement tick.
 - Do not add walls, boundaries, targets, growth, scoring, or game-over behavior in this milestone.
 
-Tasks:
-
-- [ ] M2-01: Define the minimal six-axis snake state and initial position.
-- [ ] M2-02: Implement fixed 0.5-second grid movement, independent of render frame rate.
-- [ ] M2-03: Render the 5 cm snake segment resting on a horizontal floor plane.
-- [ ] M2-04: Map the controller's world-space pointing direction to one of six axis directions on a WebXR `select` action.
-- [ ] M2-05: Connect movement, controller input, and rendering in desktop and immersive XR sessions.
-
 Acceptance criteria:
 
 - The prototype starts with one 5 cm cube on the floor, moving world-right every 0.5 seconds.
@@ -147,6 +139,8 @@ Acceptance criteria:
 - No walls or boundary behavior constrain movement.
 - The same game state is rendered in desktop and immersive sessions.
 - Focused tests cover initial state, tick timing, six-axis direction changes, and mocked controller input.
+
+Detailed tasks: [MILESTONE_2_TASKS.md](MILESTONE_2_TASKS.md).
 
 ## Approved Task Template
 
