@@ -2,7 +2,7 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: M2-01 is approved and complete. M2-02 through M2-05 remain pending.
+Status: M2-01 and M2-02 are complete. M2-03 through M2-05 remain pending.
 
 ## M2-01: Define the minimal six-axis snake state
 
@@ -22,18 +22,19 @@ Acceptance criteria:
 
 ## M2-02: Implement fixed 0.5-second movement
 
-Approval: Pending.
+Approval: Approved.
 
-- [ ] Advance the snake by one grid cell every 500 ms.
-- [ ] Start movement automatically in the initial +X direction.
-- [ ] Keep simulation timing independent of the render frame rate.
-- [ ] Test movement with a controlled clock, including before and at the 500 ms boundary.
+- [x] Advance one grid cell along the current direction without mutating the previous state.
+- [x] Provide a startable and stoppable movement loop that emits a tick every 500 ms.
+- [x] Keep simulation timing independent of the render frame rate.
+- [x] Test movement with a controlled clock, including before and at the 500 ms boundary.
 
 Acceptance criteria:
 
-- No movement occurs before the first 500 ms tick.
-- Each tick advances exactly one 5 cm cell.
-- Movement continues at the configured interval regardless of render frame rate.
+- `advanceSnake` advances exactly one grid cell along the current direction.
+- A started loop emits no tick before 500 ms and then emits one tick every 500 ms.
+- Starting an active loop again does not create duplicate ticks; stopping it cancels future ticks.
+- The initial state moves in +X as defined by M2-01.
 - Timing behavior has focused automated tests.
 
 ## M2-03: Render the floor and snake segment
@@ -75,6 +76,7 @@ Approval: Pending.
 
 - [ ] Render the snake state in the immersive XR session.
 - [ ] Connect movement ticks and controller direction changes to the rendered scene.
+- [ ] Start the movement loop automatically when immersive gameplay begins.
 - [ ] Preserve the current game state when entering and exiting an XR session.
 - [ ] Test the integrated mocked-XR path.
 
@@ -83,6 +85,7 @@ Acceptance criteria:
 - The prototype is playable in an immersive session.
 - The existing desktop scene is used only as a development and test harness, not as a gameplay target.
 - The displayed snake position matches the game state.
+- Movement starts automatically in the initial +X direction during immersive gameplay.
 - Entering or exiting XR does not reset the snake or create duplicate movement loops.
 - No walls, boundary behavior, targets, growth, scoring, or game-over behavior are introduced.
 - Focused smoke tests, `npm run test`, `npm run check`, and `npm run build` pass.

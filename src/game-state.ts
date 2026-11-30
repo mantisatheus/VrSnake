@@ -18,7 +18,7 @@ export const DIRECTION_OFFSETS = {
 export type SnakeDirection = keyof typeof DIRECTION_OFFSETS;
 
 export interface SnakeState {
-  readonly segments: readonly GridPosition[];
+  readonly segments: readonly [GridPosition];
   readonly direction: SnakeDirection;
 }
 

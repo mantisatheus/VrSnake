@@ -168,9 +168,9 @@ Acceptance criteria:
 
 ## Active Task
 
-None.
+M2-02: Implement fixed 0.5-second movement.
 
-Milestone 1 is implemented and its task list is unchanged. M2-01 is complete. M2-02 is next in the suggested order and requires explicit approval before implementation.
+Milestone 1 is implemented and its task list is unchanged. M2-01 is complete. M2-02 is approved and active; M2-03 through M2-05 remain pending.
 
 ## Backlog
 
