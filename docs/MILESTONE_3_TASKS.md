@@ -2,7 +2,7 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 is complete. M3-02 through M3-05 are approved and pending implementation.
+Status: M3-01 and M3-02 are complete. M3-03 through M3-05 are approved and pending implementation.
 
 Checklist boxes track implementation completion.
 
@@ -26,10 +26,10 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Detect when the snake head reaches the target on a movement tick.
-- [ ] Grow the snake by one segment while preserving its prior tail position.
-- [ ] Increment the current score once per collected target.
-- [ ] Track the best score across runs with a testable persistence boundary.
+- [x] Detect when the snake head reaches the target on a movement tick.
+- [x] Grow the snake by one segment while preserving its prior tail position.
+- [x] Increment the current score once per collected target.
+- [x] Track the best score across runs with a testable persistence boundary.
 
 Acceptance criteria:
 

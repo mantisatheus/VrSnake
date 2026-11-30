@@ -2,9 +2,12 @@ import { DIRECTION_OFFSETS, type SnakeState } from "./game-state.ts";
 
 export const MOVEMENT_INTERVAL_MS = 500;
 
-export function advanceSnake(state: SnakeState): SnakeState {
+export function advanceSnake(state: SnakeState, grow = false): SnakeState {
   const head = state.segments[0];
   const offset = DIRECTION_OFFSETS[state.direction];
+  const remainingSegments = grow
+    ? state.segments
+    : state.segments.slice(0, -1);
 
   return {
     segments: [
@@ -13,6 +16,7 @@ export function advanceSnake(state: SnakeState): SnakeState {
         y: head.y + offset.y,
         z: head.z + offset.z,
       },
+      ...remainingSegments,
     ],
     direction: state.direction,
   };
