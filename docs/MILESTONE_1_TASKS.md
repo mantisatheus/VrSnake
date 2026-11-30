@@ -115,19 +115,4 @@ Acceptance criteria:
 6. M1-06: Render tracked controllers.
 7. M1-07: Verify the complete scene smoke path.
 
-## Basic Rules
-
-- Commit every completed task as one separate conventional commit.
-- Stage only files belonging to that task.
-- Verify the staged diff and exclude unrelated working-tree changes.
-
-## Task workflow
-
-- Select exactly one task ID to approve it.
-- Implement only that task.
-- Add or update focused tests before implementation.
-- Run `npm run test`, `npm run check`, and `npm run build`.
-- Mark the task complete in this file only after validation.
-- Commit the validated task files in one conventional commit.
-- Verify the commit and working tree before starting the next task.
-- Wait for approval before starting the next task.
+Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`.

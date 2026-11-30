@@ -312,10 +312,10 @@ Milestone 1 has an implementation-ready task list above. Wait for explicit selec
 
 ## Basic Rules
 
-- Commit every completed approved task as one separate conventional commit.
-- Stage only files belonging to that task.
-- Before committing, verify the staged diff and confirm that unrelated working-tree changes are excluded.
-- Do not implement unapproved tasks.
+The detailed project-wide basic rules and task workflow are in `.github/copilot-instructions.md`.
+
+This plan adds these project-specific constraints:
+
 - One approved task at a time.
 - Do not implement tasks from the backlog.
 - Keep game rules independent from DOM and WebXR APIs.

@@ -22,3 +22,14 @@ This is a Vite web project written in TypeScript.
 - Keep components and functions small; test observable behavior rather than implementation details.
 - Place unit tests beside the code as `*.test.ts` files.
 - Do not add React or another framework unless the project requirements explicitly call for it.
+
+## Task workflow
+
+- Select exactly one task ID and approve it before implementation.
+- Add or update a focused test that describes observable behavior before the implementation.
+- Confirm the test fails for missing behavior where practical.
+- Implement only the selected task; do not add backlog scope.
+- Run `npm run test`, `npm run check`, and `npm run build` after implementation.
+- Review the diff and commit the task as one separate conventional commit.
+- Verify the commit and working tree before starting the next task.
+- Stop after validation and wait for approval before the next task.
