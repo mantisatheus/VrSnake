@@ -160,6 +160,7 @@ Tasks:
 Acceptance criteria:
 
 - Targets spawn on unoccupied grid cells and never overlap the snake.
+- Targets are never placed below the tracked floor (world Y=0).
 - Collecting a target grows the snake and increments the score once.
 - A new best score is recorded when a run exceeds the previous best.
 - Self-collision stops movement and enters a visible game-over state.

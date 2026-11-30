@@ -12,6 +12,10 @@ export function chooseTargetPosition(
   const occupied = new Set(
     occupiedPositions.map(({ x, y, z }) => `${x},${y},${z}`),
   );
+  if (head.y < 0) {
+    return chooseFloorTarget(occupiedPositions, head, occupied, random);
+  }
+
   const maximumOccupiedRadius = occupiedPositions.reduce(
     (maximum, position) =>
       Math.max(
@@ -37,7 +41,10 @@ export function chooseTargetPosition(
             y: head.y + y,
             z: head.z + z,
           };
-          if (!occupied.has(`${candidate.x},${candidate.y},${candidate.z}`)) {
+          if (
+            candidate.y >= 0 &&
+            !occupied.has(`${candidate.x},${candidate.y},${candidate.z}`)
+          ) {
             candidates.push(candidate);
           }
         }
@@ -45,19 +52,49 @@ export function chooseTargetPosition(
     }
 
     if (candidates.length > 0) {
-      const sample = random();
-      if (!Number.isFinite(sample) || sample < 0 || sample > 1) {
-        throw new RangeError(
-          "Target placement random source must return a value between 0 and 1.",
-        );
-      }
-      const index = Math.min(
-        Math.floor(sample * candidates.length),
-        candidates.length - 1,
-      );
-      return candidates[index];
+      return chooseRandomCandidate(candidates, random);
     }
   }
 
-  throw new Error("Unable to find an unoccupied target position.");
+  return chooseFloorTarget(occupiedPositions, head, occupied, random);
+}
+
+function chooseFloorTarget(
+  occupiedPositions: readonly GridPosition[],
+  head: GridPosition,
+  occupied: ReadonlySet<string>,
+  random: () => number,
+): GridPosition {
+  const floorCandidates: GridPosition[] = [];
+  for (
+    let offset = -occupiedPositions.length;
+    offset <= occupiedPositions.length;
+    offset += 1
+  ) {
+    const candidate = { x: head.x + offset, y: 0, z: head.z };
+    if (!occupied.has(`${candidate.x},${candidate.y},${candidate.z}`)) {
+      floorCandidates.push(candidate);
+    }
+  }
+  if (floorCandidates.length === 0) {
+    throw new Error("Unable to find an unoccupied target position.");
+  }
+  return chooseRandomCandidate(floorCandidates, random);
+}
+
+function chooseRandomCandidate(
+  candidates: readonly GridPosition[],
+  random: () => number,
+): GridPosition {
+  const sample = random();
+  if (!Number.isFinite(sample) || sample < 0 || sample > 1) {
+    throw new RangeError(
+      "Target placement random source must return a value between 0 and 1.",
+    );
+  }
+  const index = Math.min(
+    Math.floor(sample * candidates.length),
+    candidates.length - 1,
+  );
+  return candidates[index];
 }

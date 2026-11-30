@@ -21,7 +21,7 @@ describe("M3 mocked XR gameplay", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
       canvasContext as unknown as CanvasRenderingContext2D,
     );
-    const values = [21.5 / 26, 14.5 / 25, 11.5 / 24, 0];
+    const values = [12.5 / 17, 8.5 / 16, 11.5 / 24, 0];
     const storage = new Map<string, string>([["vrsnake.bestScore", "2"]]);
     const controllers = [new Group()];
     const gameplay = createXRSnakeGameplay(

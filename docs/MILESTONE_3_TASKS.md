@@ -14,10 +14,12 @@ Approval: Approved.
 - [x] Place an initial target on an unoccupied grid cell.
 - [x] Replace a collected target on another unoccupied grid cell.
 - [x] Allow the random source to be controlled in tests.
+- [x] Keep targets on or above the floor.
 
 Acceptance criteria:
 
 - Target placement has no arena dimensions or boundary limits.
+- Targets never occupy cells below the floor.
 - A target never occupies a cell currently used by the snake.
 - Given the same controlled random input and state, target placement is reproducible.
 - Target placement has focused unit tests.
