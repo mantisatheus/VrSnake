@@ -2,13 +2,13 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 through M3-05 are pending approval.
+Status: M3-01 through M3-05 are approved and pending implementation.
 
-No M3 task is approved yet. Checklist boxes track implementation completion.
+Checklist boxes track implementation completion.
 
 ## M3-01: Place targets on the unbounded grid
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Represent a target as a grid position independent of rendering and WebXR.
 - [ ] Place an initial target on an unoccupied grid cell.
@@ -24,7 +24,7 @@ Acceptance criteria:
 
 ## M3-02: Collect targets, grow the snake, and update scores
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Detect when the snake head reaches the target on a movement tick.
 - [ ] Grow the snake by one segment while preserving its prior tail position.
@@ -41,7 +41,7 @@ Acceptance criteria:
 
 ## M3-03: End a run on self-collision
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Detect when the moved snake head overlaps a segment that remains occupied after tail movement and growth are applied.
 - [ ] Transition the run to a game-over state on self-collision.
@@ -57,7 +57,7 @@ Acceptance criteria:
 
 ## M3-04: Render targets, score, and game over
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Render the target at its grid position in the immersive scene.
 - [ ] Keep the displayed target synchronized with target placement and collection.
@@ -74,7 +74,7 @@ Acceptance criteria:
 
 ## M3-05: Integrate and verify the complete run loop
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Connect movement, target collection, growth, scoring, and self-collision in immersive gameplay.
 - [ ] Verify game over stops movement and preserves the final score.
