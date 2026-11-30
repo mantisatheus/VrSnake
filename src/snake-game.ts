@@ -24,7 +24,7 @@ export interface SnakeGameState {
 export interface SnakeGameLoop {
   start(): void;
   stop(): void;
-  queueDirection(direction: SnakeState["direction"]): void;
+  setDirection(direction: SnakeState["direction"]): void;
   getState(): SnakeGameState;
 }
 
@@ -86,7 +86,6 @@ export function createSnakeGameLoop(
   onStateChange?: (state: SnakeGameState) => void,
 ): SnakeGameLoop {
   let state = initialState;
-  let pendingDirection: SnakeState["direction"] | undefined;
   let movement: MovementLoop;
 
   movement = createMovementLoop(() => {
@@ -95,14 +94,7 @@ export function createSnakeGameLoop(
       return;
     }
 
-    const tickState = pendingDirection
-      ? {
-          ...state,
-          snake: { ...state.snake, direction: pendingDirection },
-        }
-      : state;
-    pendingDirection = undefined;
-    state = advanceSnakeGame(tickState, random);
+    state = advanceSnakeGame(state, random);
     onStateChange?.(state);
     if (state.status === "game-over") {
       movement.stop();
@@ -118,9 +110,15 @@ export function createSnakeGameLoop(
     stop() {
       movement.stop();
     },
-    queueDirection(direction) {
+    setDirection(direction) {
       if (state.status === "playing") {
-        pendingDirection = direction;
+        if (state.snake.direction !== direction) {
+          state = {
+            ...state,
+            snake: { ...state.snake, direction },
+          };
+          onStateChange?.(state);
+        }
       }
     },
     getState() {

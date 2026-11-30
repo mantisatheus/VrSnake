@@ -125,7 +125,7 @@ export function createXRSnakeGameplay(
             return;
           }
           previewDirection = direction;
-          gameLoop.queueDirection(direction);
+          gameLoop.setDirection(direction);
           syncPreviewRay(gameLoop.getState().snake);
         }),
       );
@@ -176,8 +176,8 @@ export function createXRSnakeGameplay(
       if (gameLoop.getState().status !== "playing") {
         return;
       }
-      gameLoop.queueDirection(direction);
       previewDirection = direction;
+      gameLoop.setDirection(direction);
       syncPreviewRay(gameLoop.getState().snake);
     },
     getState() {

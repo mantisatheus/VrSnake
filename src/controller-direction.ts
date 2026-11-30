@@ -3,11 +3,6 @@ import type { SnakeDirection } from "./game-state.ts";
 
 export type ControllerDirectionSelection = (direction: SnakeDirection) => void;
 
-export interface PendingDirection {
-  select(direction: SnakeDirection): void;
-  consume(): SnakeDirection | undefined;
-}
-
 export function getControllerForward(controller: Object3D): Vector3 {
   const worldRotation = controller.getWorldQuaternion(new Quaternion());
   return new Vector3(0, 0, -1).applyQuaternion(worldRotation).normalize();
@@ -33,21 +28,6 @@ export function quantizeControllerForward(
     return axis.x >= 0 ? "positiveX" : "negativeX";
   }
   return axis.z >= 0 ? "positiveZ" : "negativeZ";
-}
-
-export function createPendingDirection(): PendingDirection {
-  let pending: SnakeDirection | undefined;
-
-  return {
-    select(direction) {
-      pending = direction;
-    },
-    consume() {
-      const selected = pending;
-      pending = undefined;
-      return selected;
-    },
-  };
 }
 
 export function attachControllerDirectionSelect(

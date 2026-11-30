@@ -70,6 +70,35 @@ describe("snake game scoring", () => {
   });
 });
 
+describe("snake game loop", () => {
+  it("updates direction immediately without moving before the next tick", () => {
+    vi.useFakeTimers();
+    const state: SnakeGameState = {
+      snake: {
+        segments: [{ x: 0, y: 20, z: 0 }],
+        direction: "positiveX",
+      },
+      target: { x: 100, y: 100, z: 100 },
+      score: 0,
+      bestScore: 0,
+      status: "playing",
+    };
+    const loop = createSnakeGameLoop(state);
+
+    loop.start();
+    loop.setDirection("positiveY");
+
+    expect(loop.getState().snake.direction).toBe("positiveY");
+    expect(loop.getState().snake.segments[0]).toEqual({ x: 0, y: 20, z: 0 });
+    loop.setDirection("negativeZ");
+    expect(loop.getState().snake.direction).toBe("negativeZ");
+    vi.advanceTimersByTime(499);
+    expect(loop.getState().snake.segments[0]).toEqual({ x: 0, y: 20, z: 0 });
+    vi.advanceTimersByTime(1);
+    expect(loop.getState().snake.segments[0]).toEqual({ x: 0, y: 20, z: -1 });
+  });
+});
+
 describe("snake game over", () => {
   it("ends and freezes a run when the head hits an occupied body segment", () => {
     const state: SnakeGameState = {

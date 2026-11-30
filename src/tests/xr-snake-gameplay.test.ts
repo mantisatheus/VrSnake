@@ -60,7 +60,7 @@ describe("XR snake gameplay", () => {
     });
   });
 
-  it("applies a queued direction on the next tick", () => {
+  it("moves along a selected direction on the next tick", () => {
     vi.useFakeTimers();
     const gameplay = createGameplay(new Scene(), []);
 
@@ -106,7 +106,7 @@ describe("XR snake gameplay", () => {
     expect(ray?.visible).toBe(false);
   });
 
-  it("commits the previewed direction only on select and keeps the ray at the head", () => {
+  it("updates direction on select and moves on the next tick", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
     const controller = new Group();
@@ -120,7 +120,12 @@ describe("XR snake gameplay", () => {
     gameplay.update();
 
     dispatchSelect(controller);
-    expect(gameplay.getState().snake.direction).toBe("positiveX");
+    expect(gameplay.getState().snake.direction).toBe("positiveZ");
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 0,
+      y: 20,
+      z: 0,
+    });
     vi.advanceTimersByTime(500);
 
     const ray = foundation.scene.getObjectByName("VrSnake direction preview ray");

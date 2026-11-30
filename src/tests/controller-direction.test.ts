@@ -2,10 +2,10 @@ import { Group, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import {
   attachControllerDirectionSelect,
-  createPendingDirection,
   getControllerForward,
   quantizeControllerForward,
 } from "../controller-direction.ts";
+import type { SnakeDirection } from "../game-state.ts";
 
 function dispatchSelect(controller: Group): void {
   const eventTarget = controller as unknown as {
@@ -48,10 +48,12 @@ describe("controller direction mapping", () => {
 
   it("changes the direction only when a select action is received", () => {
     const controller = new Group();
-    const pending = createPendingDirection();
+    let selected: SnakeDirection | undefined;
     const dispose = attachControllerDirectionSelect(
       controller,
-      pending.select,
+      (direction) => {
+        selected = direction;
+      },
     );
 
     controller.quaternion.setFromUnitVectors(
@@ -59,11 +61,11 @@ describe("controller direction mapping", () => {
       new Vector3(1, 0, 0),
     );
     controller.updateMatrixWorld(true);
-    expect(pending.consume()).toBeUndefined();
+    expect(selected).toBeUndefined();
 
     dispatchSelect(controller);
 
-    expect(pending.consume()).toBe("positiveX");
+    expect(selected).toBe("positiveX");
 
     dispose();
   });
@@ -106,9 +108,13 @@ describe("controller direction mapping", () => {
 
   it("uses the select event on the controller that generated it", () => {
     const controllers = [new Group(), new Group()];
-    const selections = controllers.map(() => createPendingDirection());
+    const selections: (SnakeDirection | undefined)[] = controllers.map(
+      () => undefined,
+    );
     const dispose = controllers.map((controller, index) =>
-      attachControllerDirectionSelect(controller, selections[index].select),
+      attachControllerDirectionSelect(controller, (direction) => {
+        selections[index] = direction;
+      }),
     );
 
     controllers[0].quaternion.setFromUnitVectors(
@@ -121,17 +127,8 @@ describe("controller direction mapping", () => {
     );
     dispatchSelect(controllers[0]);
 
-    expect(selections[0].consume()).toBe("positiveZ");
-    expect(selections[1].consume()).toBeUndefined();
+    expect(selections[0]).toBe("positiveZ");
+    expect(selections[1]).toBeUndefined();
     dispose.forEach((removeListener) => removeListener());
-  });
-
-  it("keeps a selected direction until the next movement tick", () => {
-    const pending = createPendingDirection();
-
-    expect(pending.consume()).toBeUndefined();
-    pending.select("positiveY");
-    expect(pending.consume()).toBe("positiveY");
-    expect(pending.consume()).toBeUndefined();
   });
 });

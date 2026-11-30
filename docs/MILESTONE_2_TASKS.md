@@ -60,14 +60,14 @@ Approval: Approved.
 
 - [x] On a WebXR `select` action, read the controller's world-space forward direction.
 - [x] Select up/down only when vertical aim exceeds horizontal aim; otherwise select the horizontal direction by yaw.
-- [x] Apply the selected direction on the next movement tick.
+- [x] Apply the selected direction immediately without moving until the next movement tick.
 - [x] Test direction mapping and interaction handling with mocked controller input.
 
 Acceptance criteria:
 
 - A deliberate controller interaction selects one of the six movement directions.
 - Controller pose changes without a `select` action do not change the direction.
-- Direction changes take effect on a movement tick, not between ticks.
+- Direction state changes on selection; the snake's position changes only on a movement tick.
 - Vertical as well as horizontal directions are supported.
 - Horizontal direction selection remains broad with up to 45 degrees of controller pitch.
 - Controller mapping has focused automated tests independent of headset hardware.
@@ -99,7 +99,7 @@ Approval: Approved.
 
 - [x] Show a visible laser ray from the snake head along the controller's currently aimed, quantized direction.
 - [x] Update the preview as the controller pose changes, before a `select` action.
-- [x] Keep the snake state unchanged until `select` queues the direction for the next movement tick.
+- [x] Keep the snake position unchanged until `select` applies a direction; movement occurs on the next tick.
 - [x] Keep the ray aligned to the head as the snake moves and hide it outside immersive gameplay.
 - [x] Test preview direction, head alignment, and selection behavior without headset hardware.
 
@@ -107,7 +107,7 @@ Acceptance criteria:
 
 - The immersive scene shows a laser ray originating at the snake head and pointing along one of the six grid directions.
 - Aiming updates the preview without changing the snake's direction or position.
-- A `select` action commits the currently previewed direction for the next movement tick.
+- A `select` action immediately commits the currently previewed direction; movement occurs on the next tick.
 - The preview follows the snake head during movement and is hidden when immersive gameplay stops.
 - The preview is updated on XR animation frames and has focused automated tests.
 
