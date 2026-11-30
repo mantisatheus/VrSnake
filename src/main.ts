@@ -1,6 +1,7 @@
 import { WebGLRenderer } from "three";
 import "./style.css";
 import { createSceneFoundation } from "./scene.ts";
+import { createVrEntryAction } from "./vr-entry-action.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -27,5 +28,6 @@ if (app) {
 
     window.addEventListener("resize", resize);
     resize();
+    createVrEntryAction(app);
   }
 }

@@ -2,7 +2,7 @@
 
 Goal: establish a visible 3D scene containing a cube and a tracked VR controller.
 
-Status: M1-03 complete.
+Status: M1-03 and M1-04 complete.
 
 All tasks in this file are unapproved backlog tasks until explicitly selected.
 
@@ -50,10 +50,10 @@ Acceptance criteria:
 
 ## M1-04: Add immersive entry action
 
-- [ ] Add a single accessible "Enter VR" action.
-- [ ] Request an immersive session only from the action's user event.
-- [ ] Store active and inactive session state.
-- [ ] Test session request success and rejection paths.
+- [x] Add a single accessible "Enter VR" action.
+- [x] Request an immersive session only from the action's user event.
+- [x] Store active and inactive session state.
+- [x] Test session request success and rejection paths.
 
 Acceptance criteria:
 

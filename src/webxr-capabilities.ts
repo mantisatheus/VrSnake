@@ -1,5 +1,10 @@
 export interface WebXRSystemLike {
   isSessionSupported(mode: "immersive-vr"): Promise<boolean>;
+  requestSession?(mode: "immersive-vr"): Promise<WebXRSessionLike>;
+}
+
+export interface WebXRSessionLike {
+  addEventListener(type: "end", listener: () => void): void;
 }
 
 export type WebXRCapabilityState =
@@ -12,7 +17,7 @@ export interface WebXRCapabilityService {
   checkImmersiveVrSupport(): Promise<WebXRCapabilityState>;
 }
 
-function getWebXRSystem(): WebXRSystemLike | undefined {
+export function getWebXRSystem(): WebXRSystemLike | undefined {
   if (typeof navigator === "undefined") {
     return undefined;
   }
