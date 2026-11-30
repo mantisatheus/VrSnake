@@ -1,7 +1,23 @@
-import { Group, Scene, Vector3 } from "three";
+import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSceneFoundation } from "../scene.ts";
 import { createXRSnakeGameplay } from "../xr-snake-gameplay.ts";
+
+function createGameplay(scene: Scene, controllers: Group[]) {
+  const camera = new PerspectiveCamera();
+  scene.add(camera);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    clearRect: vi.fn(),
+    fillRect: vi.fn(),
+    fillText: vi.fn(),
+  } as unknown as CanvasRenderingContext2D);
+  return createXRSnakeGameplay(scene, camera, controllers, {
+    bestScoreStorage: {
+      getItem: () => null,
+      setItem: vi.fn(),
+    },
+  });
+}
 
 function dispatchSelect(controller: Group): void {
   const eventTarget = controller as unknown as {
@@ -13,35 +29,44 @@ function dispatchSelect(controller: Group): void {
 describe("XR snake gameplay", () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("starts and stops movement without resetting state", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
-    const gameplay = createXRSnakeGameplay(foundation.scene, []);
+    const gameplay = createGameplay(foundation.scene, []);
 
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.start(new EventTarget() as unknown as XRSession);
     vi.advanceTimersByTime(500);
 
-    expect(gameplay.getState().segments[0]).toEqual({ x: 1, y: 0, z: 0 });
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 1,
+      y: 0,
+      z: 0,
+    });
     const segment = foundation.scene.getObjectByName("VrSnake segment");
     expect(segment?.position.toArray()).toEqual([0.05, 0.025, 0]);
 
     gameplay.stop();
     vi.advanceTimersByTime(1000);
-    expect(gameplay.getState().segments[0]).toEqual({ x: 1, y: 0, z: 0 });
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 1,
+      y: 0,
+      z: 0,
+    });
   });
 
   it("applies a queued direction on the next tick", () => {
     vi.useFakeTimers();
-    const gameplay = createXRSnakeGameplay(new Scene(), []);
+    const gameplay = createGameplay(new Scene(), []);
 
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.selectDirection("positiveY");
     vi.advanceTimersByTime(500);
 
-    expect(gameplay.getState()).toEqual({
+    expect(gameplay.getState().snake).toEqual({
       segments: [{ x: 0, y: 1, z: 0 }],
       direction: "positiveY",
     });
@@ -50,7 +75,7 @@ describe("XR snake gameplay", () => {
   it("previews the aimed direction from the head without changing game state", () => {
     const scene = createSceneFoundation().scene;
     const controller = new Group();
-    const gameplay = createXRSnakeGameplay(scene, [controller]);
+    const gameplay = createGameplay(scene, [controller]);
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.update();
 
@@ -68,7 +93,7 @@ describe("XR snake gameplay", () => {
     expect(
       new Vector3(0, 1, 0).applyQuaternion(ray!.quaternion).toArray(),
     ).toEqual([0, 1, 0]);
-    expect(gameplay.getState()).toEqual({
+    expect(gameplay.getState().snake).toEqual({
       segments: [{ x: 0, y: 0, z: 0 }],
       direction: "positiveX",
     });
@@ -81,7 +106,7 @@ describe("XR snake gameplay", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
     const controller = new Group();
-    const gameplay = createXRSnakeGameplay(foundation.scene, [controller]);
+    const gameplay = createGameplay(foundation.scene, [controller]);
     gameplay.start(new EventTarget() as unknown as XRSession);
     controller.quaternion.setFromUnitVectors(
       new Vector3(0, 0, -1),
@@ -91,11 +116,11 @@ describe("XR snake gameplay", () => {
     gameplay.update();
 
     dispatchSelect(controller);
-    expect(gameplay.getState().direction).toBe("positiveX");
+    expect(gameplay.getState().snake.direction).toBe("positiveX");
     vi.advanceTimersByTime(500);
 
     const ray = foundation.scene.getObjectByName("VrSnake direction preview ray");
-    expect(gameplay.getState()).toEqual({
+    expect(gameplay.getState().snake).toEqual({
       segments: [{ x: 0, y: 0, z: 1 }],
       direction: "positiveZ",
     });
@@ -105,7 +130,7 @@ describe("XR snake gameplay", () => {
   it("previews the controller whose aim changes", () => {
     const scene = createSceneFoundation().scene;
     const controllers = [new Group(), new Group()];
-    const gameplay = createXRSnakeGameplay(scene, controllers);
+    const gameplay = createGameplay(scene, controllers);
     gameplay.start(new EventTarget() as unknown as XRSession);
     gameplay.update();
 
@@ -127,7 +152,7 @@ describe("XR snake gameplay", () => {
   it("recognizes aim changes smaller than the former controller-switch threshold", () => {
     const scene = createSceneFoundation().scene;
     const controllers = [new Group(), new Group()];
-    const gameplay = createXRSnakeGameplay(scene, controllers);
+    const gameplay = createGameplay(scene, controllers);
     const setSecondControllerAim = (angle: number) => {
       controllers[1].quaternion.setFromUnitVectors(
         new Vector3(0, 0, -1),

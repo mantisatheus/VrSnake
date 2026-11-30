@@ -2,7 +2,7 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 through M3-04 are complete. M3-05 is approved and pending implementation.
+Status: M3-01 through M3-05 are complete.
 
 Checklist boxes track implementation completion.
 
@@ -76,10 +76,10 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Connect movement, target collection, growth, scoring, and self-collision in immersive gameplay.
-- [ ] Verify game over stops movement and preserves the final score.
-- [ ] Add an integrated mocked-XR smoke test.
-- [ ] Run `npm run test`, `npm run check`, and `npm run build`.
+- [x] Connect movement, target collection, growth, scoring, and self-collision in immersive gameplay.
+- [x] Verify game over stops movement and preserves the final score.
+- [x] Add an integrated mocked-XR smoke test.
+- [x] Run `npm run test`, `npm run check`, and `npm run build`.
 
 Acceptance criteria:
 

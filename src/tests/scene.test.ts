@@ -20,6 +20,7 @@ describe("createSceneFoundation", () => {
 
     expect(foundation.scene).toBeInstanceOf(Scene);
     expect(foundation.camera).toBeInstanceOf(PerspectiveCamera);
+    expect(foundation.camera.parent).toBe(foundation.scene);
     expect(foundation.camera.position.z).toBeGreaterThan(0);
     expect(foundation.scene.children.length).toBeGreaterThan(0);
   });

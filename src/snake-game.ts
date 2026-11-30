@@ -82,6 +82,7 @@ export function advanceSnakeGame(
 export function createSnakeGameLoop(
   initialState: SnakeGameState,
   random: () => number = Math.random,
+  onStateChange?: (state: SnakeGameState) => void,
 ): SnakeGameLoop {
   let state = initialState;
   let pendingDirection: SnakeState["direction"] | undefined;
@@ -101,6 +102,7 @@ export function createSnakeGameLoop(
       : state;
     pendingDirection = undefined;
     state = advanceSnakeGame(tickState, random);
+    onStateChange?.(state);
     if (state.status === "game-over") {
       movement.stop();
     }

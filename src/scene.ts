@@ -77,6 +77,7 @@ export function createSceneFoundation(aspect = 1): SceneFoundation {
   camera.name = "VrSnake camera";
   camera.position.set(0, 2, 6);
   camera.lookAt(0, 0, 0);
+  scene.add(camera);
 
   scene.add(new AmbientLight(0xffffff, 1.4));
   const initialSnake = createInitialSnakeState();

@@ -25,7 +25,11 @@ if (app) {
     );
     const targetRays = [0, 1].map((index) => renderer.xr.getController(index));
     targetRays.forEach((targetRay) => foundation.scene.add(targetRay));
-    const gameplay = createXRSnakeGameplay(foundation.scene, targetRays);
+    const gameplay = createXRSnakeGameplay(
+      foundation.scene,
+      foundation.camera,
+      targetRays,
+    );
 
     const resize = () => {
       const width = window.innerWidth;

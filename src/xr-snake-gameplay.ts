@@ -3,23 +3,32 @@ import {
   Mesh,
   MeshBasicMaterial,
   Vector3,
+  type Camera,
   type Object3D,
   type Scene,
 } from "three";
 import {
   attachControllerDirectionSelect,
-  createPendingDirection,
   getControllerForward,
   quantizeControllerForward,
 } from "./controller-direction.ts";
 import {
   DIRECTION_OFFSETS,
-  createInitialSnakeState,
   GRID_CELL_SIZE_METERS,
   type SnakeDirection,
   type SnakeState,
 } from "./game-state.ts";
-import { advanceSnake, createMovementLoop } from "./snake-movement.ts";
+import {
+  createBestScoreStore,
+  type BestScoreStoragePort,
+} from "./best-score-store.ts";
+import { createGamePresentation } from "./game-presentation.ts";
+import {
+  createSnakeGameLoop,
+  createSnakeGameState,
+  type SnakeGameState,
+} from "./snake-game.ts";
+import { createSnakeSegment } from "./scene.ts";
 
 export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
 
@@ -28,16 +37,31 @@ export interface XRSnakeGameplay {
   stop(): void;
   update(): void;
   selectDirection(direction: SnakeDirection): void;
-  getState(): SnakeState;
+  getState(): SnakeGameState;
+}
+
+export interface XRSnakeGameplayOptions {
+  readonly random?: () => number;
+  readonly bestScoreStorage?: BestScoreStoragePort;
 }
 
 export function createXRSnakeGameplay(
   scene: Scene,
+  camera: Camera,
   controllers: readonly Object3D[],
+  options: XRSnakeGameplayOptions = {},
 ): XRSnakeGameplay {
-  let state = createInitialSnakeState();
+  const random = options.random ?? Math.random;
+  const storage = options.bestScoreStorage ?? window.localStorage;
+  const bestScoreStore = createBestScoreStore(storage);
+  let persistedBestScore = bestScoreStore.load();
+  const initialState = createSnakeGameState(persistedBestScore, random);
+  const presentation = createGamePresentation(scene, camera);
   let disposeSelect: (() => void) | undefined;
-  const pending = createPendingDirection();
+  let previewDirection = initialState.snake.direction;
+  let activeControllerIndex = 0;
+  let previousForwards: Vector3[] | undefined;
+
   const previewRay = new Mesh(
     new CylinderGeometry(
       0.004,
@@ -51,12 +75,8 @@ export function createXRSnakeGameplay(
   previewRay.visible = false;
   scene.add(previewRay);
 
-  let previewDirection = state.direction;
-  let activeControllerIndex = 0;
-  let previousForwards: Vector3[] | undefined;
-
-  const syncPreviewRay = () => {
-    const head = state.segments[0];
+  const syncPreviewRay = (snake: SnakeState) => {
+    const head = snake.segments[0];
     const offset = DIRECTION_OFFSETS[previewDirection];
     const direction = new Vector3(offset.x, offset.y, offset.z);
     const headPosition = new Vector3(
@@ -73,36 +93,50 @@ export function createXRSnakeGameplay(
     );
   };
 
-  const movement = createMovementLoop(() => {
-    const selected = pending.consume();
-    state = selected
-      ? advanceSnake({ ...state, direction: selected })
-      : advanceSnake(state);
-    syncSegmentPosition(scene, state);
-    syncPreviewRay();
-  });
+  const syncGameState = (state: SnakeGameState) => {
+    syncSnakeSegments(scene, state.snake);
+    presentation.sync(state);
+    syncPreviewRay(state.snake);
+    if (state.bestScore > persistedBestScore) {
+      bestScoreStore.save(state.bestScore);
+      persistedBestScore = state.bestScore;
+    }
+    if (state.status === "game-over") {
+      previewRay.visible = false;
+    }
+  };
+
+  const gameLoop = createSnakeGameLoop(
+    initialState,
+    random,
+    syncGameState,
+  );
+  presentation.sync(initialState);
+  syncSnakeSegments(scene, initialState.snake);
 
   return {
     start(_session) {
       if (disposeSelect) {
         disposeSelect();
       }
-      const removeListeners = controllers.map((controller, index) =>
+      const removeListeners = controllers.map((controller) =>
         attachControllerDirectionSelect(controller, (direction) => {
-          activeControllerIndex = index;
+          if (gameLoop.getState().status !== "playing") {
+            return;
+          }
           previewDirection = direction;
-          pending.select(direction);
-          syncPreviewRay();
+          gameLoop.queueDirection(direction);
+          syncPreviewRay(gameLoop.getState().snake);
         }),
       );
       disposeSelect = () => removeListeners.forEach((remove) => remove());
-      previewRay.visible = true;
+      previewRay.visible = gameLoop.getState().status === "playing";
       previousForwards = undefined;
-      syncPreviewRay();
-      movement.start();
+      syncPreviewRay(gameLoop.getState().snake);
+      gameLoop.start();
     },
     stop() {
-      movement.stop();
+      gameLoop.stop();
       previewRay.visible = false;
       if (disposeSelect) {
         disposeSelect();
@@ -110,7 +144,11 @@ export function createXRSnakeGameplay(
       }
     },
     update() {
-      if (!previewRay.visible || controllers.length === 0) {
+      if (
+        !previewRay.visible ||
+        controllers.length === 0 ||
+        gameLoop.getState().status !== "playing"
+      ) {
         return;
       }
 
@@ -131,29 +169,38 @@ export function createXRSnakeGameplay(
       const activeForward = forwards[activeControllerIndex];
       if (activeForward) {
         previewDirection = quantizeControllerForward(activeForward);
-        syncPreviewRay();
+        syncPreviewRay(gameLoop.getState().snake);
       }
     },
     selectDirection(direction) {
-      pending.select(direction);
+      if (gameLoop.getState().status !== "playing") {
+        return;
+      }
+      gameLoop.queueDirection(direction);
       previewDirection = direction;
-      syncPreviewRay();
+      syncPreviewRay(gameLoop.getState().snake);
     },
     getState() {
-      return state;
+      return gameLoop.getState();
     },
   };
 }
 
-function syncSegmentPosition(scene: Scene, state: SnakeState): void {
-  const segment = scene.getObjectByName("VrSnake segment");
-  if (!segment) {
-    return;
-  }
-  const position = state.segments[0];
-  segment.position.set(
-    position.x * GRID_CELL_SIZE_METERS,
-    (position.y + 0.5) * GRID_CELL_SIZE_METERS,
-    position.z * GRID_CELL_SIZE_METERS,
+function syncSnakeSegments(scene: Scene, state: SnakeState): void {
+  const meshes = scene.children.filter(
+    (child): child is Mesh => child.name === "VrSnake segment",
   );
+  for (const [index, position] of state.segments.entries()) {
+    let mesh = meshes[index];
+    if (!mesh) {
+      mesh = createSnakeSegment(position);
+      scene.add(mesh);
+      meshes.push(mesh);
+    }
+    mesh.position.set(
+      position.x * GRID_CELL_SIZE_METERS,
+      (position.y + 0.5) * GRID_CELL_SIZE_METERS,
+      position.z * GRID_CELL_SIZE_METERS,
+    );
+  }
 }
