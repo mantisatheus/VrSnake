@@ -1,5 +1,6 @@
 import { WebGLRenderer } from "three";
 import "./style.css";
+import { createTrackedControllers } from "./controller-visuals.ts";
 import { createSceneFoundation } from "./scene.ts";
 import { createVrEntryAction } from "./vr-entry-action.ts";
 import { createWebXRSessionService } from "./webxr-sessions.ts";
@@ -18,6 +19,9 @@ if (app) {
     );
     const renderer = new WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    createTrackedControllers(foundation.scene, (index) =>
+      renderer.xr.getControllerGrip(index),
+    );
 
     const resize = () => {
       const width = window.innerWidth;

@@ -2,7 +2,7 @@
 
 Goal: establish a visible 3D scene containing a cube and a tracked VR controller.
 
-Status: All M1 tasks approved; M1-01 through M1-05 complete.
+Status: All M1 tasks approved; M1-01 through M1-06 complete.
 
 All milestone tasks are approved. Checklist boxes track implementation completion.
 
@@ -90,11 +90,11 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Create a WebXR controller input source.
-- [ ] Track connected controller position and orientation.
-- [ ] Add a simple visible 3D representation for each controller.
-- [ ] Update controller pose during the XR frame loop.
-- [ ] Test controller connect, update, and disconnect state transitions.
+- [x] Create a WebXR controller input source.
+- [x] Track connected controller position and orientation.
+- [x] Add a simple visible 3D representation for each controller.
+- [x] Update controller pose during the XR frame loop.
+- [x] Test controller connect, update, and disconnect state transitions.
 
 Acceptance criteria:
 
