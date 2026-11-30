@@ -126,7 +126,7 @@ Prototype rules:
 - Use the `local-floor` WebXR reference space so the scene floor aligns with the tracked floor.
 - Begin moving in world-right (+X) automatically, one cell every 0.5 seconds.
 - Support all six axis-aligned movement directions.
-- On a WebXR `select` action, quantize the controller's world-space forward direction to the nearest axis and commit that direction on the next movement tick.
+- On a WebXR `select` action, use the controller's yaw for horizontal directions and select up/down only when it is aimed more vertically than horizontally; commit on the next movement tick.
 - Preview the aimed direction with a laser ray from the snake head before selection.
 - Do not add walls, boundaries, targets, growth, scoring, or game-over behavior in this milestone.
 
@@ -135,7 +135,7 @@ Acceptance criteria:
 - The prototype starts with one 5 cm cube on the floor, moving world-right every 0.5 seconds.
 - The immersive scene uses the tracked floor as world Y=0.
 - Each movement advances exactly one 5 cm cell; timing does not depend on frame rate.
-- A WebXR `select` action commits the nearest axis-aligned direction, applied at the next movement tick.
+- A WebXR `select` action commits a horizontal direction across up to 45 degrees of pitch, or a vertical direction when aimed more steeply, applied at the next movement tick.
 - The laser preview follows the aimed direction without changing game state before selection.
 - Controller pose changes without an interaction do not change the snake's direction.
 - No walls or boundary behavior constrain movement.

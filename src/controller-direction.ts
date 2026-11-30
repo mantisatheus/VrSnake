@@ -24,15 +24,13 @@ export function quantizeControllerForward(
   ) {
     return "positiveX";
   }
-  const x = Math.abs(axis.x);
-  const y = Math.abs(axis.y);
-  const z = Math.abs(axis.z);
-
-  if (x >= y && x >= z) {
-    return axis.x >= 0 ? "positiveX" : "negativeX";
-  }
-  if (y >= z) {
+  const horizontal = Math.hypot(axis.x, axis.z);
+  if (Math.abs(axis.y) > horizontal) {
     return axis.y >= 0 ? "positiveY" : "negativeY";
+  }
+
+  if (Math.abs(axis.x) >= Math.abs(axis.z)) {
+    return axis.x >= 0 ? "positiveX" : "negativeX";
   }
   return axis.z >= 0 ? "positiveZ" : "negativeZ";
 }

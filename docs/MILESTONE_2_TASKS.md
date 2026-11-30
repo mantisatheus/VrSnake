@@ -58,7 +58,7 @@ Acceptance criteria:
 Approval: Approved.
 
 - [x] On a WebXR `select` action, read the controller's world-space forward direction.
-- [x] Quantize the forward vector to the nearest of the six axis-aligned directions.
+- [x] Select up/down only when vertical aim exceeds horizontal aim; otherwise select the horizontal direction by yaw.
 - [x] Apply the selected direction on the next movement tick.
 - [x] Test direction mapping and interaction handling with mocked controller input.
 
@@ -68,6 +68,7 @@ Acceptance criteria:
 - Controller pose changes without a `select` action do not change the direction.
 - Direction changes take effect on a movement tick, not between ticks.
 - Vertical as well as horizontal directions are supported.
+- Horizontal direction selection remains broad with up to 45 degrees of controller pitch.
 - Controller mapping has focused automated tests independent of headset hardware.
 
 ## M2-05: Connect the prototype to immersive XR rendering

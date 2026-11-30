@@ -16,6 +16,26 @@ function dispatchSelect(controller: Group): void {
 
 describe("controller direction mapping", () => {
   it.each([
+    [40, 35, "positiveX"],
+    [-40, 55, "positiveZ"],
+    [60, 0, "positiveY"],
+    [-60, 0, "negativeY"],
+  ] as const)(
+    "keeps horizontal selection broad for pitch %i and yaw %i",
+    (pitch, yaw, expected) => {
+      const pitchRadians = (pitch * Math.PI) / 180;
+      const yawRadians = (yaw * Math.PI) / 180;
+      const forward = new Vector3(
+        Math.cos(pitchRadians) * Math.cos(yawRadians),
+        Math.sin(pitchRadians),
+        Math.cos(pitchRadians) * Math.sin(yawRadians),
+      );
+
+      expect(quantizeControllerForward(forward)).toBe(expected);
+    },
+  );
+
+  it.each([
     [new Vector3(1, 0, 0), "positiveX"],
     [new Vector3(-1, 0, 0), "negativeX"],
     [new Vector3(0, 1, 0), "positiveY"],
