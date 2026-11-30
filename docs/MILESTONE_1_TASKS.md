@@ -2,7 +2,7 @@
 
 Goal: establish a visible 3D scene containing a cube and a tracked VR controller.
 
-Status: No task approved.
+Status: M1-03 complete.
 
 All tasks in this file are unapproved backlog tasks until explicitly selected.
 
@@ -36,10 +36,10 @@ Acceptance criteria:
 
 ## M1-03: Detect WebXR support
 
-- [ ] Add a typed WebXR capability service.
-- [ ] Detect whether `immersive-vr` sessions are supported.
-- [ ] Expose unsupported, supported, and checking states.
-- [ ] Test supported and unsupported browser responses with mocks.
+- [x] Add a typed WebXR capability service.
+- [x] Detect whether `immersive-vr` sessions are supported.
+- [x] Expose unsupported, supported, and checking states.
+- [x] Test supported and unsupported browser responses with mocks.
 
 Acceptance criteria:
 
