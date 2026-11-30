@@ -22,10 +22,10 @@ Acceptance criteria:
 
 ## M1-02: Render the cube
 
-- [ ] Add one cube to the 3D scene.
-- [ ] Position the cube so it is visible in both desktop and VR cameras.
-- [ ] Give the cube a stable size and clear visual material.
-- [ ] Test cube configuration and scene placement.
+- [x] Add one cube to the 3D scene.
+- [x] Position the cube so it is visible in both desktop and VR cameras.
+- [x] Give the cube a stable size and clear visual material.
+- [x] Test cube configuration and scene placement.
 
 Acceptance criteria:
 
