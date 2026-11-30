@@ -14,9 +14,12 @@ Open the URL printed by Vite.
 ## Validation
 
 ```powershell
+npm run test
 npm run check
 npm run build
 ```
+
+Use `npm run test:watch` during incremental development.
 
 ## Structure
 

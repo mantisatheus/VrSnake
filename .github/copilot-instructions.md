@@ -8,5 +8,9 @@ This is a Vite web project written in TypeScript.
 - Keep UI code modular and accessible.
 - Use semantic HTML and CSS custom properties for consistent styling.
 - Preserve responsive behavior on mobile and desktop.
-- Run `npm run build` after implementation changes.
+- Develop incrementally using tests.
+- Before implementing a feature, add or update a focused Vitest test that describes the behavior.
+- Run `npm run test`, `npm run check`, and `npm run build` after implementation changes.
+- Keep components and functions small; test observable behavior rather than implementation details.
+- Place unit tests beside the code as `*.test.ts` files.
 - Do not add React or another framework unless the project requirements explicitly call for it.
