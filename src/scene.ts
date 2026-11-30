@@ -4,9 +4,15 @@ import {
   DirectionalLight,
   Mesh,
   MeshStandardMaterial,
+  PlaneGeometry,
   PerspectiveCamera,
   Scene,
 } from "three";
+import {
+  createInitialSnakeState,
+  GRID_CELL_SIZE_METERS,
+  type GridPosition,
+} from "./game-state.ts";
 
 export interface SceneFoundation {
   scene: Scene;
@@ -27,6 +33,42 @@ export function createCube(): Mesh<BoxGeometry, MeshStandardMaterial> {
   return cube;
 }
 
+export function createFloorPlane(): Mesh<PlaneGeometry, MeshStandardMaterial> {
+  const floor = new Mesh(
+    new PlaneGeometry(10, 10),
+    new MeshStandardMaterial({
+      color: 0x18202b,
+      roughness: 0.95,
+      metalness: 0,
+    }),
+  );
+  floor.name = "VrSnake floor";
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0;
+  return floor;
+}
+
+export function createSnakeSegment(
+  position: GridPosition,
+): Mesh<BoxGeometry, MeshStandardMaterial> {
+  const size = GRID_CELL_SIZE_METERS;
+  const segment = new Mesh(
+    new BoxGeometry(size, size, size),
+    new MeshStandardMaterial({
+      color: 0x75a7ff,
+      roughness: 0.35,
+      metalness: 0.15,
+    }),
+  );
+  segment.name = "VrSnake segment";
+  segment.position.set(
+    position.x * size,
+    (position.y + 0.5) * size,
+    position.z * size,
+  );
+  return segment;
+}
+
 export function createSceneFoundation(aspect = 1): SceneFoundation {
   const scene = new Scene();
   scene.name = "VrSnake scene";
@@ -37,7 +79,11 @@ export function createSceneFoundation(aspect = 1): SceneFoundation {
   camera.lookAt(0, 0, 0);
 
   scene.add(new AmbientLight(0xffffff, 1.4));
-  scene.add(createCube());
+  const initialSnake = createInitialSnakeState();
+  scene.add(
+    createFloorPlane(),
+    ...initialSnake.segments.map(createSnakeSegment),
+  );
 
   const keyLight = new DirectionalLight(0xffffff, 2.2);
   keyLight.position.set(3, 6, 4);

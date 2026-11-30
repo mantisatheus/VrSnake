@@ -2,11 +2,17 @@ import {
   BoxGeometry,
   Mesh,
   MeshStandardMaterial,
+  PlaneGeometry,
   PerspectiveCamera,
   Scene,
 } from "three";
 import { describe, expect, it } from "vitest";
-import { createSceneFoundation, createCube } from "../scene.ts";
+import {
+  createCube,
+  createFloorPlane,
+  createSceneFoundation,
+  createSnakeSegment,
+} from "../scene.ts";
 
 describe("createSceneFoundation", () => {
   it("creates a scene, perspective camera, and environment light", () => {
@@ -32,5 +38,33 @@ describe("createSceneFoundation", () => {
     expect(cube.material).toBeInstanceOf(MeshStandardMaterial);
     expect(cube.scale.toArray()).toEqual([1, 1, 1]);
     expect(cube.position.toArray()).toEqual([0, 0, 0]);
+  });
+
+  it("adds a floor plane and one snake segment to the scene", () => {
+    const { scene } = createSceneFoundation();
+
+    expect(scene.getObjectByName("VrSnake floor")).toBeInstanceOf(Mesh);
+    expect(scene.getObjectByName("VrSnake segment")).toBeInstanceOf(Mesh);
+  });
+});
+
+describe("snake scene objects", () => {
+  it("creates a horizontal floor plane at world floor level", () => {
+    const floor = createFloorPlane();
+
+    expect(floor.geometry).toBeInstanceOf(PlaneGeometry);
+    expect(floor.position.y).toBe(0);
+    expect(floor.rotation.x).toBe(-Math.PI / 2);
+  });
+
+  it("creates a 5 cm cube aligned to its grid cell above the floor", () => {
+    const segment = createSnakeSegment({ x: 2, y: 0, z: -1 });
+
+    expect(segment.geometry.parameters).toMatchObject({
+      width: 0.05,
+      height: 0.05,
+      depth: 0.05,
+    });
+    expect(segment.position.toArray()).toEqual([0.1, 0.025, -0.05]);
   });
 });

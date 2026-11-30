@@ -92,11 +92,16 @@ describe("createXRRenderingLifecycle", () => {
     expect(renderer.setAnimationLoop).toHaveBeenLastCalledWith(null);
   });
 
-  it("keeps the same desktop scene and cube through a mocked XR session", async () => {
+  it("keeps the same scene objects through a mocked XR session", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const foundation = createSceneFoundation(16 / 9);
-      const cube = foundation.scene.getObjectByName("VrSnake cube");
+      const floor = foundation.scene.getObjectByName("VrSnake floor");
+      const segment = foundation.scene.getObjectByName("VrSnake segment");
+      const sceneObjects = [
+        { name: "VrSnake floor", object: floor },
+        { name: "VrSnake segment", object: segment },
+      ];
       const { renderer, frameCallback } = createRenderer();
       const renderDesktop = () =>
         renderer.render(foundation.scene, foundation.camera);
@@ -106,6 +111,17 @@ describe("createXRRenderingLifecycle", () => {
         foundation.camera,
         renderDesktop,
       );
+
+      expect(floor).toBeDefined();
+      expect(segment).toBeDefined();
+
+      const expectSceneObjectsUnchanged = () => {
+        for (const { name, object } of sceneObjects) {
+          expect(
+            foundation.scene.children.filter((child) => child.name === name),
+          ).toEqual([object]);
+        }
+      };
 
       renderDesktop();
       expect(renderer.render).toHaveBeenLastCalledWith(
@@ -119,11 +135,7 @@ describe("createXRRenderingLifecycle", () => {
         foundation.scene,
         foundation.camera,
       );
-      expect(
-        foundation.scene.children.filter(
-          (child) => child.name === "VrSnake cube",
-        ),
-      ).toEqual([cube]);
+      expectSceneObjectsUnchanged();
 
       renderer.xr.isPresenting = false;
       lifecycle.stop();
@@ -131,11 +143,7 @@ describe("createXRRenderingLifecycle", () => {
         foundation.scene,
         foundation.camera,
       );
-      expect(
-        foundation.scene.children.filter(
-          (child) => child.name === "VrSnake cube",
-        ),
-      ).toEqual([cube]);
+      expectSceneObjectsUnchanged();
       expect(consoleError).not.toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();

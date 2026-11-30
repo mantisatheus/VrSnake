@@ -2,7 +2,7 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: M2-01 and M2-02 are complete. M2-03 through M2-05 remain pending.
+Status: M2-01 through M2-03 are complete. M2-04 and M2-05 remain pending.
 
 ## M2-01: Define the minimal six-axis snake state
 
@@ -39,12 +39,12 @@ Acceptance criteria:
 
 ## M2-03: Render the floor and snake segment
 
-Approval: Pending.
+Approval: Approved.
 
-- [ ] Add a horizontal floor plane at floor level.
-- [ ] Render the snake as one cube measuring 5 cm on each side.
-- [ ] Position the cube with its bottom face resting on the floor plane.
-- [ ] Test scene object dimensions and placement without requiring a browser GPU.
+- [x] Add a horizontal floor plane at floor level.
+- [x] Render the snake as one cube measuring 5 cm on each side.
+- [x] Position the cube with its bottom face resting on the floor plane.
+- [x] Test scene object dimensions and placement without requiring a browser GPU.
 
 Acceptance criteria:
 
