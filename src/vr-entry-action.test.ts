@@ -4,18 +4,22 @@ import { createWebXRCapabilityService } from "./webxr-capabilities.ts";
 import { createWebXRSessionService } from "./webxr-sessions.ts";
 import { createVrEntryAction } from "./vr-entry-action.ts";
 
+function createSession(): XRSession {
+  const session = new EventTarget();
+  return Object.assign(session, {
+    requestReferenceSpace: vi.fn().mockResolvedValue({}),
+    end: vi.fn(async () => {
+      session.dispatchEvent(new Event("end"));
+    }),
+  }) as unknown as XRSession;
+}
+
 describe("createVrEntryAction", () => {
   it("requests a session only after the accessible action is activated", async () => {
-    let endSession: (() => void) | undefined;
+    const session = createSession();
     const xrSystem = {
       isSessionSupported: vi.fn().mockResolvedValue(true),
-      requestSession: vi.fn().mockResolvedValue({
-        addEventListener: vi.fn(
-          (_type: "end", listener: () => void) => {
-            endSession = listener;
-          },
-        ),
-      }),
+      requestSession: vi.fn().mockResolvedValue(session),
     };
     const container = document.createElement("div");
     const action = createVrEntryAction(
@@ -39,7 +43,7 @@ describe("createVrEntryAction", () => {
     );
     await waitFor(() => expect(action.button.textContent).toBe("VR active"));
 
-    endSession?.();
+    session.dispatchEvent(new Event("end"));
     await waitFor(() => expect(action.button.textContent).toBe("Enter VR"));
   });
 

@@ -1,11 +1,15 @@
 import { getWebXRSystem } from "./webxr-capabilities.ts";
-import type { WebXRSessionLike } from "./webxr-capabilities.ts";
 
 export type WebXRSessionState = "inactive" | "active";
 export type WebXRSessionStateListener = (state: WebXRSessionState) => void;
 
 interface WebXRSessionSystemLike {
-  requestSession?(mode: "immersive-vr"): Promise<WebXRSessionLike>;
+  requestSession?(mode: "immersive-vr"): Promise<XRSession>;
+}
+
+export interface WebXRSessionLifecycle {
+  start(session: XRSession): Promise<void>;
+  stop(): void;
 }
 
 export interface WebXRSessionService {
@@ -16,6 +20,7 @@ export interface WebXRSessionService {
 
 export function createWebXRSessionService(
   xrSystem: WebXRSessionSystemLike | undefined = getWebXRSystem(),
+  lifecycle?: WebXRSessionLifecycle,
 ): WebXRSessionService {
   let state: WebXRSessionState = "inactive";
   let requestPending = false;
@@ -46,10 +51,43 @@ export function createWebXRSessionService(
       }
 
       requestPending = true;
+      let session: XRSession | undefined;
       try {
-        const session = await xrSystem.requestSession("immersive-vr");
-        session.addEventListener("end", () => setState("inactive"));
-        setState("active");
+        session = await xrSystem.requestSession("immersive-vr");
+        let lifecycleReady = false;
+        let ended = false;
+        session.addEventListener(
+          "end",
+          () => {
+            ended = true;
+            setState("inactive");
+            if (lifecycleReady) {
+              queueMicrotask(() => lifecycle?.stop());
+            }
+          },
+          { once: true },
+        );
+        await lifecycle?.start(session);
+        lifecycleReady = true;
+        if (ended) {
+          lifecycle?.stop();
+        } else {
+          setState("active");
+        }
+      } catch (error) {
+        if (session) {
+          try {
+            await session.end();
+          } catch (cleanupError) {
+            lifecycle?.stop();
+            throw new AggregateError(
+              [error, cleanupError],
+              "XR setup failed and the session could not be ended.",
+            );
+          }
+          lifecycle?.stop();
+        }
+        throw error;
       } finally {
         requestPending = false;
       }

@@ -2,11 +2,13 @@
 
 Goal: establish a visible 3D scene containing a cube and a tracked VR controller.
 
-Status: M1-03 and M1-04 complete.
+Status: All M1 tasks approved; M1-01 through M1-05 complete.
 
-All tasks in this file are unapproved backlog tasks until explicitly selected.
+All milestone tasks are approved. Checklist boxes track implementation completion.
 
 ## M1-01: Add 3D scene foundation
+
+Approval: Approved.
 
 - [x] Install and configure the selected 3D library.
 - [x] Replace starter rendering with a full-viewport 3D canvas.
@@ -22,6 +24,8 @@ Acceptance criteria:
 
 ## M1-02: Render the cube
 
+Approval: Approved.
+
 - [x] Add one cube to the 3D scene.
 - [x] Position the cube so it is visible in both desktop and VR cameras.
 - [x] Give the cube a stable size and clear visual material.
@@ -35,6 +39,8 @@ Acceptance criteria:
 - No controller or gameplay behavior is added.
 
 ## M1-03: Detect WebXR support
+
+Approval: Approved.
 
 - [x] Add a typed WebXR capability service.
 - [x] Detect whether `immersive-vr` sessions are supported.
@@ -50,6 +56,8 @@ Acceptance criteria:
 
 ## M1-04: Add immersive entry action
 
+Approval: Approved.
+
 - [x] Add a single accessible "Enter VR" action.
 - [x] Request an immersive session only from the action's user event.
 - [x] Store active and inactive session state.
@@ -64,10 +72,12 @@ Acceptance criteria:
 
 ## M1-05: Enter and exit an XR reference space
 
-- [ ] Request an XR reference space when a session begins.
-- [ ] Attach the 3D renderer to the session animation loop.
-- [ ] End or clean up the session animation loop on exit.
-- [ ] Test reference-space and session lifecycle transitions with mocks.
+Approval: Approved.
+
+- [x] Request an XR reference space when a session begins.
+- [x] Attach the 3D renderer to the session animation loop.
+- [x] End or clean up the session animation loop on exit.
+- [x] Test reference-space and session lifecycle transitions with mocks.
 
 Acceptance criteria:
 
@@ -77,6 +87,8 @@ Acceptance criteria:
 - Lifecycle transitions have focused automated coverage.
 
 ## M1-06: Render tracked controllers
+
+Approval: Approved.
 
 - [ ] Create a WebXR controller input source.
 - [ ] Track connected controller position and orientation.
@@ -92,6 +104,8 @@ Acceptance criteria:
 - No directional gameplay commands are implemented in this task.
 
 ## M1-07: Verify a complete desktop and XR scene smoke path
+
+Approval: Approved.
 
 - [ ] Connect desktop camera rendering to the same scene.
 - [ ] Connect WebXR session rendering to the same scene.

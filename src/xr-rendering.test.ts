@@ -1,0 +1,93 @@
+import { PerspectiveCamera, Scene } from "three";
+import { describe, expect, it, vi } from "vitest";
+import { createXRRenderingLifecycle } from "./xr-rendering.ts";
+
+function createSession(
+  requestReferenceSpace = vi.fn().mockResolvedValue({}),
+): XRSession {
+  const session = Object.assign(new EventTarget(), {
+    requestReferenceSpace,
+    end: vi.fn().mockResolvedValue(undefined),
+  });
+  return session as unknown as XRSession;
+}
+
+function createRenderer(
+  referenceSpace: XRReferenceSpace | null = {} as XRReferenceSpace,
+) {
+  let currentReferenceSpace = referenceSpace;
+  let frameCallback: XRFrameRequestCallback | null = null;
+  const xr = {
+    enabled: false,
+    isPresenting: false,
+    setReferenceSpaceType: vi.fn(),
+    setSession: vi.fn(async (session: XRSession | null) => {
+      if (session) {
+        currentReferenceSpace = (await session.requestReferenceSpace(
+          "local",
+        )) as XRReferenceSpace;
+        xr.isPresenting = true;
+      } else {
+        currentReferenceSpace = null;
+        xr.isPresenting = false;
+      }
+    }),
+    getReferenceSpace: vi.fn(() => currentReferenceSpace),
+  };
+  const renderer = {
+    xr,
+    setAnimationLoop: vi.fn((callback: XRFrameRequestCallback | null) => {
+      frameCallback = callback;
+    }),
+    render: vi.fn(),
+  };
+
+  return { renderer, frameCallback: () => frameCallback };
+}
+
+describe("createXRRenderingLifecycle", () => {
+  it("requests a local reference space and renders on the XR animation loop", async () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera();
+    const session = createSession();
+    const { renderer, frameCallback } = createRenderer();
+    const restoreDesktop = vi.fn();
+    const lifecycle = createXRRenderingLifecycle(
+      renderer,
+      scene,
+      camera,
+      restoreDesktop,
+    );
+
+    await lifecycle.start(session);
+
+    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local");
+    expect(session.requestReferenceSpace).toHaveBeenCalledWith("local");
+    expect(renderer.xr.getReferenceSpace()).not.toBeNull();
+    expect(renderer.setAnimationLoop).toHaveBeenCalledWith(expect.any(Function));
+
+    frameCallback()?.(0, {} as XRFrame);
+    expect(renderer.render).toHaveBeenCalledWith(scene, camera);
+
+    lifecycle.stop();
+    expect(renderer.setAnimationLoop).toHaveBeenLastCalledWith(null);
+    expect(restoreDesktop).toHaveBeenCalledOnce();
+  });
+
+  it("stops rendering and surfaces a reference-space setup failure", async () => {
+    const error = new Error("Reference space unavailable");
+    const session = createSession(vi.fn().mockRejectedValue(error));
+    const { renderer } = createRenderer();
+    const lifecycle = createXRRenderingLifecycle(
+      renderer,
+      new Scene(),
+      new PerspectiveCamera(),
+      vi.fn(),
+    );
+
+    await expect(lifecycle.start(session)).rejects.toBe(error);
+
+    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local");
+    expect(renderer.setAnimationLoop).toHaveBeenLastCalledWith(null);
+  });
+});

@@ -2,6 +2,8 @@ import { WebGLRenderer } from "three";
 import "./style.css";
 import { createSceneFoundation } from "./scene.ts";
 import { createVrEntryAction } from "./vr-entry-action.ts";
+import { createWebXRSessionService } from "./webxr-sessions.ts";
+import { createXRRenderingLifecycle } from "./xr-rendering.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -22,12 +24,24 @@ if (app) {
       const height = window.innerHeight;
       foundation.camera.aspect = width / height;
       foundation.camera.updateProjectionMatrix();
+      if (renderer.xr.isPresenting) {
+        return;
+      }
       renderer.setSize(width, height, false);
       renderer.render(foundation.scene, foundation.camera);
     };
 
     window.addEventListener("resize", resize);
     resize();
-    createVrEntryAction(app);
+    const sessions = createWebXRSessionService(
+      undefined,
+      createXRRenderingLifecycle(
+        renderer,
+        foundation.scene,
+        foundation.camera,
+        resize,
+      ),
+    );
+    createVrEntryAction(app, undefined, sessions);
   }
 }
