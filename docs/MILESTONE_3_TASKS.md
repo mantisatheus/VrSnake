@@ -2,7 +2,7 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 through M3-03 are complete. M3-04 and M3-05 are approved and pending implementation.
+Status: M3-01 through M3-04 are complete. M3-05 is approved and pending implementation.
 
 Checklist boxes track implementation completion.
 
@@ -59,11 +59,11 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Render the target at its grid position in the immersive scene.
-- [ ] Keep the displayed target synchronized with target placement and collection.
-- [ ] Display the current score and best score.
-- [ ] Show a clear game-over state when the run ends.
-- [ ] Test scene synchronization without requiring a browser GPU.
+- [x] Render the target at its grid position in the immersive scene.
+- [x] Keep the displayed target synchronized with target placement and collection.
+- [x] Display the current score and best score.
+- [x] Show a clear game-over state when the run ends.
+- [x] Test scene synchronization without requiring a browser GPU.
 
 Acceptance criteria:
 
