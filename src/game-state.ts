@@ -5,6 +5,7 @@ export interface GridPosition {
 }
 
 export const GRID_CELL_SIZE_METERS = 0.05;
+export const INITIAL_SNAKE_FLOOR_CLEARANCE_METERS = 1;
 
 export const DIRECTION_OFFSETS = {
   positiveX: { x: 1, y: 0, z: 0 },
@@ -23,8 +24,10 @@ export interface SnakeState {
 }
 
 export function createInitialSnakeState(): SnakeState {
+  const initialGridY =
+    INITIAL_SNAKE_FLOOR_CLEARANCE_METERS / GRID_CELL_SIZE_METERS;
   return {
-    segments: [{ x: 0, y: 0, z: 0 }],
+    segments: [{ x: 0, y: initialGridY, z: 0 }],
     direction: "positiveX",
   };
 }

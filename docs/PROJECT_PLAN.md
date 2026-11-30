@@ -117,12 +117,12 @@ Detailed tasks: [MILESTONE_1_TASKS.md](MILESTONE_1_TASKS.md).
 
 ### Milestone 2: First Playable VR Prototype
 
-Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
+Goal: make a single-segment snake move one meter above the floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
 Prototype rules:
 
 - Use meter-based world units with +X right, +Y up, and +Z depth; each snake segment is a 5 cm cube.
-- Start with one segment resting on a horizontal floor plane, with its bottom face at floor level.
+- Start with one segment one meter above a horizontal floor plane.
 - Use the `local-floor` WebXR reference space so the scene floor aligns with the tracked floor.
 - Begin moving in world-right (+X) automatically, one cell every 0.5 seconds.
 - Support all six axis-aligned movement directions.
@@ -132,7 +132,7 @@ Prototype rules:
 
 Acceptance criteria:
 
-- The prototype starts with one 5 cm cube on the floor, moving world-right every 0.5 seconds.
+- The prototype starts with one 5 cm cube one meter above the floor, moving world-right every 0.5 seconds.
 - The immersive scene uses the tracked floor as world Y=0.
 - Each movement advances exactly one 5 cm cell; timing does not depend on frame rate.
 - A WebXR `select` action commits a horizontal direction across up to 45 degrees of pitch, or a vertical direction when aimed more steeply, applied at the next movement tick.

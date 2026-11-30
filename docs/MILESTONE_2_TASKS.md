@@ -1,6 +1,6 @@
 # Milestone 2 Tasks: First Playable VR Prototype
 
-Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
+Goal: make a single-segment snake move one meter above the floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
 Status: M2-01 through M2-06 are complete.
 
@@ -9,13 +9,14 @@ Status: M2-01 through M2-06 are complete.
 Approval: Approved.
 
 - [x] Define grid coordinates and six axis-aligned movement directions.
-- [x] Define the initial state with one 5 cm segment resting on the floor.
+- [x] Define the initial state with one 5 cm segment one meter above the floor.
 - [x] Set the initial direction to world-right (+X).
 - [x] Test initial position, direction, and one-segment length.
 
 Acceptance criteria:
 
 - The game state contains exactly one segment at startup.
+- The initial segment's bottom face is one meter above floor level.
 - World axes are +X right, +Y up, and +Z depth.
 - Each grid cell represents 5 cm.
 - State and rules do not depend on DOM, rendering, or WebXR APIs.
@@ -43,12 +44,12 @@ Approval: Approved.
 
 - [x] Add a horizontal floor plane at floor level.
 - [x] Render the snake as one cube measuring 5 cm on each side.
-- [x] Position the cube with its bottom face resting on the floor plane.
+- [x] Position the initial cube with its bottom face one meter above the floor plane.
 - [x] Test scene object dimensions and placement without requiring a browser GPU.
 
 Acceptance criteria:
 
-- The floor and single snake segment are visible in the existing scene.
+- The floor and single snake segment are visible in the existing scene, with the segment one meter above the floor.
 - Meter-based scene units make the cube 0.05 units per side.
 - No walls or additional gameplay objects are added.
 - Scene placement has focused automated coverage.

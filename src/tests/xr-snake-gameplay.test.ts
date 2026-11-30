@@ -43,17 +43,19 @@ describe("XR snake gameplay", () => {
 
     expect(gameplay.getState().snake.segments[0]).toEqual({
       x: 1,
-      y: 0,
+      y: 20,
       z: 0,
     });
     const segment = foundation.scene.getObjectByName("VrSnake segment");
-    expect(segment?.position.toArray()).toEqual([0.05, 0.025, 0]);
+    expect(segment?.position.x).toBeCloseTo(0.05);
+    expect(segment?.position.y).toBeCloseTo(1.025);
+    expect(segment?.position.z).toBe(0);
 
     gameplay.stop();
     vi.advanceTimersByTime(1000);
     expect(gameplay.getState().snake.segments[0]).toEqual({
       x: 1,
-      y: 0,
+      y: 20,
       z: 0,
     });
   });
@@ -67,7 +69,7 @@ describe("XR snake gameplay", () => {
     vi.advanceTimersByTime(500);
 
     expect(gameplay.getState().snake).toEqual({
-      segments: [{ x: 0, y: 1, z: 0 }],
+      segments: [{ x: 0, y: 21, z: 0 }],
       direction: "positiveY",
     });
   });
@@ -89,12 +91,14 @@ describe("XR snake gameplay", () => {
     const ray = scene.getObjectByName("VrSnake direction preview ray");
     expect(ray).toBeDefined();
     expect(ray?.visible).toBe(true);
-    expect(ray?.position.toArray()).toEqual([0, 0.525, 0]);
+    expect(ray?.position.x).toBe(0);
+    expect(ray?.position.y).toBeCloseTo(1.525);
+    expect(ray?.position.z).toBe(0);
     expect(
       new Vector3(0, 1, 0).applyQuaternion(ray!.quaternion).toArray(),
     ).toEqual([0, 1, 0]);
     expect(gameplay.getState().snake).toEqual({
-      segments: [{ x: 0, y: 0, z: 0 }],
+      segments: [{ x: 0, y: 20, z: 0 }],
       direction: "positiveX",
     });
 
@@ -121,10 +125,12 @@ describe("XR snake gameplay", () => {
 
     const ray = foundation.scene.getObjectByName("VrSnake direction preview ray");
     expect(gameplay.getState().snake).toEqual({
-      segments: [{ x: 0, y: 0, z: 1 }],
+      segments: [{ x: 0, y: 20, z: 1 }],
       direction: "positiveZ",
     });
-    expect(ray?.position.toArray()).toEqual([0, 0.025, 0.55]);
+    expect(ray?.position.x).toBe(0);
+    expect(ray?.position.y).toBeCloseTo(1.025);
+    expect(ray?.position.z).toBeCloseTo(0.55);
   });
 
   it("previews the controller whose aim changes", () => {

@@ -7,6 +7,7 @@ import {
   Scene,
 } from "three";
 import { describe, expect, it } from "vitest";
+import { GRID_CELL_SIZE_METERS } from "../game-state.ts";
 import {
   createCube,
   createFloorPlane,
@@ -45,7 +46,11 @@ describe("createSceneFoundation", () => {
     const { scene } = createSceneFoundation();
 
     expect(scene.getObjectByName("VrSnake floor")).toBeInstanceOf(Mesh);
-    expect(scene.getObjectByName("VrSnake segment")).toBeInstanceOf(Mesh);
+    const segment = scene.getObjectByName("VrSnake segment");
+    if (!(segment instanceof Mesh)) {
+      throw new Error("Initial snake segment is missing from the scene.");
+    }
+    expect(segment.position.y - GRID_CELL_SIZE_METERS / 2).toBeCloseTo(1);
   });
 });
 

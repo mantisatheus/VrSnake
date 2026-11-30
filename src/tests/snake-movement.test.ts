@@ -7,12 +7,12 @@ import {
 import { advanceSnake, createMovementLoop } from "../snake-movement.ts";
 
 const directionCases: [SnakeDirection, GridPosition][] = [
-  ["positiveX", { x: 1, y: 0, z: 0 }],
-  ["negativeX", { x: -1, y: 0, z: 0 }],
-  ["positiveY", { x: 0, y: 1, z: 0 }],
-  ["negativeY", { x: 0, y: -1, z: 0 }],
-  ["positiveZ", { x: 0, y: 0, z: 1 }],
-  ["negativeZ", { x: 0, y: 0, z: -1 }],
+  ["positiveX", { x: 1, y: 20, z: 0 }],
+  ["negativeX", { x: -1, y: 20, z: 0 }],
+  ["positiveY", { x: 0, y: 21, z: 0 }],
+  ["negativeY", { x: 0, y: 19, z: 0 }],
+  ["positiveZ", { x: 0, y: 20, z: 1 }],
+  ["negativeZ", { x: 0, y: 20, z: -1 }],
 ];
 
 describe("snake movement", () => {
@@ -34,7 +34,7 @@ describe("snake movement", () => {
     advanceSnake(initialState);
 
     expect(initialState).toEqual({
-      segments: [{ x: 0, y: 0, z: 0 }],
+      segments: [{ x: 0, y: 20, z: 0 }],
       direction: "positiveX",
     });
   });

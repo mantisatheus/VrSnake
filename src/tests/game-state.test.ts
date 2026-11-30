@@ -5,9 +5,9 @@ import {
 } from "../game-state.ts";
 
 describe("snake game state", () => {
-  it("starts with one segment at the grid origin moving in world-right", () => {
+  it("starts one meter above the floor moving in world-right", () => {
     expect(createInitialSnakeState()).toEqual({
-      segments: [{ x: 0, y: 0, z: 0 }],
+      segments: [{ x: 0, y: 20, z: 0 }],
       direction: "positiveX",
     });
   });
