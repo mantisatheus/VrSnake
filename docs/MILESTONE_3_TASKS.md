@@ -2,7 +2,7 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 and M3-02 are complete. M3-03 through M3-05 are approved and pending implementation.
+Status: M3-01 through M3-03 are complete. M3-04 and M3-05 are approved and pending implementation.
 
 Checklist boxes track implementation completion.
 
@@ -43,10 +43,10 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Detect when the moved snake head overlaps a segment that remains occupied after tail movement and growth are applied.
-- [ ] Transition the run to a game-over state on self-collision.
-- [ ] Stop future movement ticks after game over.
-- [ ] Keep movement unbounded; do not add walls or boundary collisions.
+- [x] Detect when the moved snake head overlaps a segment that remains occupied after tail movement and growth are applied.
+- [x] Transition the run to a game-over state on self-collision.
+- [x] Stop future movement ticks after game over.
+- [x] Keep movement unbounded; do not add walls or boundary collisions.
 
 Acceptance criteria:
 
