@@ -1,6 +1,9 @@
 export interface WebXRSystemLike {
   isSessionSupported(mode: "immersive-vr"): Promise<boolean>;
-  requestSession?(mode: "immersive-vr"): Promise<XRSession>;
+  requestSession?(
+    mode: "immersive-vr",
+    options?: XRSessionInit,
+  ): Promise<XRSession>;
 }
 
 export type WebXRCapabilityState =

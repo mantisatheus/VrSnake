@@ -36,7 +36,7 @@ export function createXRRenderingLifecycle(
     async start(session) {
       stopped = false;
       renderer.xr.enabled = true;
-      renderer.xr.setReferenceSpaceType("local");
+      renderer.xr.setReferenceSpaceType("local-floor");
 
       try {
         await renderer.xr.setSession(session);

@@ -83,6 +83,7 @@ Approval: Approved.
 Acceptance criteria:
 
 - The prototype is playable in an immersive session.
+- The immersive scene uses the `local-floor` reference space so its floor plane aligns with the tracked floor.
 - The existing desktop scene is used only as a development and test harness, not as a gameplay target.
 - The displayed snake position matches the game state.
 - Movement starts automatically in the initial +X direction during immersive gameplay.

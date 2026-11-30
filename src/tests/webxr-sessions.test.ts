@@ -27,7 +27,9 @@ describe("createWebXRSessionService", () => {
     expect(service.state).toBe("inactive");
     await service.enterImmersiveVr();
 
-    expect(requestSession).toHaveBeenCalledExactlyOnceWith("immersive-vr");
+    expect(requestSession).toHaveBeenCalledExactlyOnceWith("immersive-vr", {
+      requiredFeatures: ["local-floor"],
+    });
     expect(lifecycle.start).toHaveBeenCalledExactlyOnceWith(session);
     expect(service.state).toBe("active");
     session.dispatchEvent(new Event("end"));

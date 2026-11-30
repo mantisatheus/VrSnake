@@ -4,7 +4,10 @@ export type WebXRSessionState = "inactive" | "active";
 export type WebXRSessionStateListener = (state: WebXRSessionState) => void;
 
 interface WebXRSessionSystemLike {
-  requestSession?(mode: "immersive-vr"): Promise<XRSession>;
+  requestSession?(
+    mode: "immersive-vr",
+    options?: XRSessionInit,
+  ): Promise<XRSession>;
 }
 
 export interface WebXRSessionLifecycle {
@@ -53,7 +56,9 @@ export function createWebXRSessionService(
       requestPending = true;
       let session: XRSession | undefined;
       try {
-        session = await xrSystem.requestSession("immersive-vr");
+        session = await xrSystem.requestSession("immersive-vr", {
+          requiredFeatures: ["local-floor"],
+        });
         let lifecycleReady = false;
         let ended = false;
         session.addEventListener(

@@ -17,15 +17,18 @@ function createRenderer(
   referenceSpace: XRReferenceSpace | null = {} as XRReferenceSpace,
 ) {
   let currentReferenceSpace = referenceSpace;
+  let referenceSpaceType: XRReferenceSpaceType = "local";
   let frameCallback: XRFrameRequestCallback | null = null;
   const xr = {
     enabled: false,
     isPresenting: false,
-    setReferenceSpaceType: vi.fn(),
+    setReferenceSpaceType: vi.fn((type: XRReferenceSpaceType) => {
+      referenceSpaceType = type;
+    }),
     setSession: vi.fn(async (session: XRSession | null) => {
       if (session) {
         currentReferenceSpace = (await session.requestReferenceSpace(
-          "local",
+          referenceSpaceType,
         )) as XRReferenceSpace;
         xr.isPresenting = true;
       } else {
@@ -72,7 +75,7 @@ describe("createXRRenderingLifecycle", () => {
     expect(gameplay.stop).toHaveBeenCalledOnce();
   });
 
-  it("requests a local reference space and renders on the XR animation loop", async () => {
+  it("requests a floor-level reference space and renders on the XR animation loop", async () => {
     const scene = new Scene();
     const camera = new PerspectiveCamera();
     const session = createSession();
@@ -87,8 +90,8 @@ describe("createXRRenderingLifecycle", () => {
 
     await lifecycle.start(session);
 
-    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local");
-    expect(session.requestReferenceSpace).toHaveBeenCalledWith("local");
+    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local-floor");
+    expect(session.requestReferenceSpace).toHaveBeenCalledWith("local-floor");
     expect(renderer.xr.getReferenceSpace()).not.toBeNull();
     expect(renderer.setAnimationLoop).toHaveBeenCalledWith(expect.any(Function));
 
@@ -113,7 +116,7 @@ describe("createXRRenderingLifecycle", () => {
 
     await expect(lifecycle.start(session)).rejects.toBe(error);
 
-    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local");
+    expect(renderer.xr.setReferenceSpaceType).toHaveBeenCalledWith("local-floor");
     expect(renderer.setAnimationLoop).toHaveBeenLastCalledWith(null);
   });
 

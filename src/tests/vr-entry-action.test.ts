@@ -39,6 +39,7 @@ describe("createVrEntryAction", () => {
     await waitFor(() =>
       expect(xrSystem.requestSession).toHaveBeenCalledExactlyOnceWith(
         "immersive-vr",
+        { requiredFeatures: ["local-floor"] },
       ),
     );
     await waitFor(() => expect(action.button.textContent).toBe("VR active"));
