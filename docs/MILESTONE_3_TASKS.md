@@ -2,7 +2,7 @@
 
 Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
 
-Status: M3-01 through M3-05 are approved and pending implementation.
+Status: M3-01 is complete. M3-02 through M3-05 are approved and pending implementation.
 
 Checklist boxes track implementation completion.
 
@@ -10,10 +10,10 @@ Checklist boxes track implementation completion.
 
 Approval: Approved.
 
-- [ ] Represent a target as a grid position independent of rendering and WebXR.
-- [ ] Place an initial target on an unoccupied grid cell.
-- [ ] Replace a collected target on another unoccupied grid cell.
-- [ ] Allow the random source to be controlled in tests.
+- [x] Represent a target as a grid position independent of rendering and WebXR.
+- [x] Place an initial target on an unoccupied grid cell.
+- [x] Replace a collected target on another unoccupied grid cell.
+- [x] Allow the random source to be controlled in tests.
 
 Acceptance criteria:
 
