@@ -30,15 +30,15 @@ describe("createTrackedControllers", () => {
 
     expect(controllers.controllers).toHaveLength(2);
     expect(scene.children).toEqual(grips.map(({ group }) => group));
-    expect(controllers.controllers[0].visual.visible).toBe(false);
+    const visual = controllers.controllers[0].visual;
+    expect(visual.constructor.name).toBe("XRControllerModel");
+    expect(visual.children).toHaveLength(0);
 
     grips[0].emit("connected");
     grips[0].group.position.set(1, 2, 3);
     grips[0].group.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), 0.5);
     scene.updateMatrixWorld(true);
 
-    const visual = controllers.controllers[0].visual;
-    expect(visual.visible).toBe(true);
     expect(visual.getWorldPosition(new Vector3()).toArray()).toEqual([1, 2, 3]);
     expect(visual.getWorldQuaternion(visual.quaternion.clone()).angleTo(
       grips[0].group.quaternion,
@@ -51,14 +51,11 @@ describe("createTrackedControllers", () => {
     const controllers = createTrackedControllers(scene, () => grip.grip, 1);
     const visual = controllers.controllers[0].visual;
 
-    grip.emit("connected");
-    expect(visual.visible).toBe(true);
     grip.emit("disconnected");
-    expect(visual.visible).toBe(false);
 
     controllers.dispose();
     grip.emit("connected");
-    expect(visual.visible).toBe(false);
+    expect(visual.parent).toBeNull();
     expect(scene.children).toHaveLength(0);
   });
 });
