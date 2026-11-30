@@ -2,7 +2,7 @@
 
 Goal: establish a visible 3D scene containing a cube and a tracked VR controller.
 
-Status: All M1 tasks approved; M1-01 through M1-06 complete.
+Status: All M1 tasks approved and complete.
 
 All milestone tasks are approved. Checklist boxes track implementation completion.
 
@@ -107,10 +107,10 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Connect desktop camera rendering to the same scene.
-- [ ] Connect WebXR session rendering to the same scene.
-- [ ] Ensure the cube remains visible through scene-to-session transitions.
-- [ ] Run desktop and mocked-XR smoke checks.
+- [x] Connect desktop camera rendering to the same scene.
+- [x] Connect WebXR session rendering to the same scene.
+- [x] Ensure the cube remains visible through scene-to-session transitions.
+- [x] Run desktop and mocked-XR smoke checks.
 
 Acceptance criteria:
 
