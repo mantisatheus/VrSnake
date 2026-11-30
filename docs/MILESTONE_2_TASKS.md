@@ -2,7 +2,7 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: M2-01 through M2-03 are complete. M2-04 and M2-05 are approved and remain pending implementation.
+Status: M2-01 through M2-05 are complete.
 
 ## M2-01: Define the minimal six-axis snake state
 
@@ -74,11 +74,11 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Render the snake state in the immersive XR session.
-- [ ] Connect movement ticks and controller direction changes to the rendered scene.
-- [ ] Start the movement loop automatically when immersive gameplay begins.
-- [ ] Preserve the current game state when entering and exiting an XR session.
-- [ ] Test the integrated mocked-XR path.
+- [x] Render the snake state in the immersive XR session.
+- [x] Connect movement ticks and controller direction changes to the rendered scene.
+- [x] Start the movement loop automatically when immersive gameplay begins.
+- [x] Preserve the current game state when entering and exiting an XR session.
+- [x] Test the integrated mocked-XR path.
 
 Acceptance criteria:
 

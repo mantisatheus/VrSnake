@@ -47,6 +47,28 @@ function createRenderer(
 }
 
 describe("createXRRenderingLifecycle", () => {
+  it("starts and stops gameplay with the XR session lifecycle", async () => {
+    const session = createSession();
+    const gameplay = {
+      start: vi.fn(),
+      stop: vi.fn(),
+    };
+    const { renderer } = createRenderer();
+    const lifecycle = createXRRenderingLifecycle(
+      renderer,
+      new Scene(),
+      new PerspectiveCamera(),
+      vi.fn(),
+      gameplay,
+    );
+
+    await lifecycle.start(session);
+    expect(gameplay.start).toHaveBeenCalledExactlyOnceWith(session);
+
+    lifecycle.stop();
+    expect(gameplay.stop).toHaveBeenCalledOnce();
+  });
+
   it("requests a local reference space and renders on the XR animation loop", async () => {
     const scene = new Scene();
     const camera = new PerspectiveCamera();
