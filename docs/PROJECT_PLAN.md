@@ -4,16 +4,16 @@
 
 Create a browser-based VR snake game for compatible VR headsets through WebXR.
 
-The snake is constructed from individual 3D cubes. The player moves it through a spatial 3D grid by using a VR controller. The 3D board is the core experience rather than a flat game adapted for VR.
+The snake is constructed from individual 3D cubes. The player moves it through an unbounded spatial 3D grid by using a VR controller. The 3D playfield is the core experience rather than a flat game adapted for VR.
 
 The gameplay loop is:
 
-- Guide the cube-based snake through a 3D arena.
+- Guide the cube-based snake through an unbounded 3D playfield.
 - Move in six directions: left, right, forward, backward, up, and down.
 - Collect targets with the snake head.
 - Add a cube to the snake after collection.
 - Increase the score with every collected target.
-- End the run when the snake reaches an arena boundary or collides with itself.
+- End the run when the snake collides with itself.
 - Pause, resume, restart, and adjust basic comfort settings.
 
 ## Platform Strategy
@@ -35,12 +35,12 @@ The game logic must remain independent of rendering and is exercised with automa
 ### Included
 
 - Six-axis grid-based 3D movement
-- A 3D arena made from visible grid boundaries
+- An unbounded 3D grid playfield with no walls or boundary limits
 - A snake assembled from individual 3D cube segments
 - Target collection represented by a distinct 3D object
 - Snake growth
 - Score and best score
-- Wall and self-collision
+- Self-collision
 - Pause, resume, and restart
 - Sound effects for core gameplay and menu actions
 - WebXR entry and exit
@@ -65,7 +65,7 @@ The game logic must remain independent of rendering and is exercised with automa
 - ES modules
 - DOM/CSS implementation for menus and status UI
 - WebXR browser APIs for immersive sessions
-- Three-dimensional cube and arena rendering in WebGL
+- Three-dimensional playfield and cube rendering in WebGL
 - A 3D rendering library only if it clearly simplifies scene, input, or WebXR integration
 - Vitest and DOM tests for observable behavior
 - Small modules organized around features and rendering
@@ -150,20 +150,19 @@ Goal: complete the core run loop by letting the player collect targets, grow the
 
 Tasks:
 
-- [ ] Define arena dimensions and the grid cells considered inside the arena.
-- [ ] Place a visible target on an unoccupied grid cell and replace it after collection.
+- [ ] Place a visible target on an unoccupied cell of the unbounded grid and replace it after collection.
 - [ ] Grow the snake and increase the score when its head reaches a target.
 - [ ] Track the best score across completed runs.
-- [ ] Detect arena-boundary and self-collisions and transition gameplay to game over.
+- [ ] Detect self-collision and transition gameplay to game over.
 - [ ] Display the current score and game-over state in immersive gameplay.
 - [ ] Test target placement, collection, growth, scoring, collision, and game-over behavior.
 
 Acceptance criteria:
 
-- Targets never spawn inside the snake or outside the defined arena.
+- Targets spawn on unoccupied grid cells and never overlap the snake.
 - Collecting a target grows the snake and increments the score once.
 - A new best score is recorded when a run exceeds the previous best.
-- Boundary or self-collision stops movement and enters a visible game-over state.
+- Self-collision stops movement and enters a visible game-over state.
 - Core rules remain independent of rendering and WebXR APIs.
 - Focused tests cover normal play and collision edge cases.
 
