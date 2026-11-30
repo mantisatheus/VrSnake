@@ -2,6 +2,14 @@
 
 This is a Vite web project written in TypeScript.
 
+## Basic rules
+
+- Commit every completed task as one separate conventional commit.
+- Stage only files belonging to that task.
+- Before committing, verify the staged diff and exclude unrelated working-tree changes.
+- Do not implement an unapproved task.
+- Implement only the selected task and stop after validation.
+
 - Keep implementation in `src/` and static public assets in `public/`.
 - Use modern TypeScript and browser APIs.
 - Use ES modules and `type="module"` conventions.
