@@ -8,10 +8,10 @@ All tasks in this file are unapproved backlog tasks until explicitly selected.
 
 ## M1-01: Add 3D scene foundation
 
-- [ ] Install and configure the selected 3D library.
-- [ ] Replace starter rendering with a full-viewport 3D canvas.
-- [ ] Set up scene, camera, and an illuminated environment.
-- [ ] Test scene initialization state without requiring a browser GPU.
+- [x] Install and configure the selected 3D library.
+- [x] Replace starter rendering with a full-viewport 3D canvas.
+- [x] Set up scene, camera, and an illuminated environment.
+- [x] Test scene initialization state without requiring a browser GPU.
 
 Acceptance criteria:
 
