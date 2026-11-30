@@ -2,7 +2,7 @@
 
 Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Status: M2-01 through M2-03 are complete. M2-04 and M2-05 remain pending.
+Status: M2-01 through M2-03 are complete. M2-04 and M2-05 are approved and remain pending implementation.
 
 ## M2-01: Define the minimal six-axis snake state
 
@@ -55,12 +55,12 @@ Acceptance criteria:
 
 ## M2-04: Change direction through controller pointing
 
-Approval: Pending.
+Approval: Approved.
 
-- [ ] On a WebXR `select` action, read the controller's world-space forward direction.
-- [ ] Quantize the forward vector to the nearest of the six axis-aligned directions.
-- [ ] Apply the selected direction on the next movement tick.
-- [ ] Test direction mapping and interaction handling with mocked controller input.
+- [x] On a WebXR `select` action, read the controller's world-space forward direction.
+- [x] Quantize the forward vector to the nearest of the six axis-aligned directions.
+- [x] Apply the selected direction on the next movement tick.
+- [x] Test direction mapping and interaction handling with mocked controller input.
 
 Acceptance criteria:
 
@@ -72,7 +72,7 @@ Acceptance criteria:
 
 ## M2-05: Connect the prototype to immersive XR rendering
 
-Approval: Pending.
+Approval: Approved.
 
 - [ ] Render the snake state in the immersive XR session.
 - [ ] Connect movement ticks and controller direction changes to the rendered scene.
