@@ -1,0 +1,98 @@
+# Milestone 3 Tasks: Targets, Score, and Game Over
+
+Goal: complete the core run loop on an unbounded 3D grid with target collection, snake growth, scoring, and self-collision game over.
+
+Status: M3-01 through M3-05 are pending approval.
+
+No M3 task is approved yet. Checklist boxes track implementation completion.
+
+## M3-01: Place targets on the unbounded grid
+
+Approval: Pending.
+
+- [ ] Represent a target as a grid position independent of rendering and WebXR.
+- [ ] Place an initial target on an unoccupied grid cell.
+- [ ] Replace a collected target on another unoccupied grid cell.
+- [ ] Allow the random source to be controlled in tests.
+
+Acceptance criteria:
+
+- Target placement has no arena dimensions or boundary limits.
+- A target never occupies a cell currently used by the snake.
+- Given the same controlled random input and state, target placement is reproducible.
+- Target placement has focused unit tests.
+
+## M3-02: Collect targets, grow the snake, and update scores
+
+Approval: Pending.
+
+- [ ] Detect when the snake head reaches the target on a movement tick.
+- [ ] Grow the snake by one segment while preserving its prior tail position.
+- [ ] Increment the current score once per collected target.
+- [ ] Track the best score across runs with a testable persistence boundary.
+
+Acceptance criteria:
+
+- Collection, growth, score updates, and target replacement happen exactly once per collection.
+- The new segment occupies the cell vacated by the tail on the collection tick.
+- Best score increases only when the current run exceeds it and persists across runs.
+- Game rules and score updates remain independent of DOM, rendering, and WebXR.
+- Collection, growth, and scoring have focused automated tests.
+
+## M3-03: End a run on self-collision
+
+Approval: Pending.
+
+- [ ] Detect when the moved snake head overlaps a segment that remains occupied after tail movement and growth are applied.
+- [ ] Transition the run to a game-over state on self-collision.
+- [ ] Stop future movement ticks after game over.
+- [ ] Keep movement unbounded; do not add walls or boundary collisions.
+
+Acceptance criteria:
+
+- Self-collision against a segment that remains occupied after the tick ends the run and prevents further movement.
+- Moving through any position on the unbounded grid does not cause game over by itself.
+- Collision and game-over rules remain independent of rendering and WebXR.
+- Self-collision and stopped-loop behavior have focused tests.
+
+## M3-04: Render targets, score, and game over
+
+Approval: Pending.
+
+- [ ] Render the target at its grid position in the immersive scene.
+- [ ] Keep the displayed target synchronized with target placement and collection.
+- [ ] Display the current score and best score.
+- [ ] Show a clear game-over state when the run ends.
+- [ ] Test scene synchronization without requiring a browser GPU.
+
+Acceptance criteria:
+
+- The visible target matches the game-state target position.
+- Score displays update after collection and game over is clearly communicated.
+- Rendering changes do not introduce arena walls or boundaries.
+- Presentation behavior has focused automated tests.
+
+## M3-05: Integrate and verify the complete run loop
+
+Approval: Pending.
+
+- [ ] Connect movement, target collection, growth, scoring, and self-collision in immersive gameplay.
+- [ ] Verify game over stops movement and preserves the final score.
+- [ ] Add an integrated mocked-XR smoke test.
+- [ ] Run `npm run test`, `npm run check`, and `npm run build`.
+
+Acceptance criteria:
+
+- A player can collect targets, grow, and score during an immersive run.
+- Self-collision visibly ends the run; there is no arena-boundary game over.
+- Focused smoke tests, `npm run test`, `npm run check`, and `npm run build` pass.
+
+## Suggested execution order
+
+1. M3-01: Place targets on the unbounded grid.
+2. M3-02: Collect targets, grow the snake, and update scores.
+3. M3-03: End a run on self-collision.
+4. M3-04: Render targets, score, and game over.
+5. M3-05: Integrate and verify the complete run loop.
+
+Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

@@ -166,6 +166,8 @@ Acceptance criteria:
 - Core rules remain independent of rendering and WebXR APIs.
 - Focused tests cover normal play and collision edge cases.
 
+Detailed tasks: [MILESTONE_3_TASKS.md](MILESTONE_3_TASKS.md).
+
 ### Milestone 4: Menus and Run Controls
 
 Goal: provide an accessible menu flow for starting and managing game runs.
