@@ -117,155 +117,36 @@ Acceptance criteria:
 
 Detailed tasks: [MILESTONE_1_TASKS.md](MILESTONE_1_TASKS.md).
 
-### Milestone 2: Browser Foundation
+### Milestone 2: First Playable VR Prototype
 
-Goal: add an accessible and responsive VrSnake application shell around the 3D scene.
+Goal: make a single-segment snake move on a floor in the existing WebXR scene and let the player change its direction by pointing a controller.
 
-Tasks:
+Prototype rules:
 
-- [ ] Add the game title and application structure.
-- [ ] Add start, paused, playing, and game-over status regions.
-- [ ] Define a dark spatial theme and CSS design variables.
-- [ ] Add reusable accessible button and status components.
-- [ ] Add a responsive viewport layout.
-- [ ] Test the shell's primary labels and interactions.
-
-Acceptance criteria:
-
-- The shell renders around the existing 3D scene.
-- It remains usable on desktop and mobile viewports.
-- Controls expose accessible names and keyboard focus states.
-- The application shell has focused automated tests.
-- Test, typecheck, and production build pass.
-
-### Milestone 3: Pure Game Engine
-
-Goal: implement and test the core snake rules without browser rendering.
+- Use meter-based world units with +X right, +Y up, and +Z depth; each snake segment is a 5 cm cube.
+- Start with one segment resting on a horizontal floor plane, with its bottom face at floor level.
+- Begin moving in world-right (+X) automatically, one cell every 0.5 seconds.
+- Support all six axis-aligned movement directions.
+- On a WebXR `select` action, quantize the controller's world-space forward direction to the nearest axis and commit that direction on the next movement tick.
+- Do not add walls, boundaries, targets, growth, scoring, or game-over behavior in this milestone.
 
 Tasks:
 
-- [ ] Define board, direction, snake, target, and game-state types.
-- [ ] Implement initial game state.
-- [ ] Test movement in all six 3D directions.
-- [ ] Prevent immediate reverse movement.
-- [ ] Test wall collision.
-- [ ] Test self-collision.
-- [ ] Test target collection and snake growth.
-- [ ] Test random target placement on an empty cell.
-- [ ] Test pause and restart behavior.
+- [ ] M2-01: Define the minimal six-axis snake state and initial position.
+- [ ] M2-02: Implement fixed 0.5-second grid movement, independent of render frame rate.
+- [ ] M2-03: Render the 5 cm snake segment resting on a horizontal floor plane.
+- [ ] M2-04: Map the controller's world-space pointing direction to one of six axis directions on a WebXR `select` action.
+- [ ] M2-05: Connect movement, controller input, and rendering in desktop and immersive XR sessions.
 
 Acceptance criteria:
 
-- The engine does not depend on DOM or WebXR APIs.
-- Movement, collision, growth, score, pause, and restart are tested.
-- Illegal state transitions do not occur silently.
-- The engine can be reused by both fallback and VR renderers.
-
-### Milestone 4: 3D Browser Play
-
-Goal: deliver a complete playable 3D browser prototype.
-
-Tasks:
-
-- [ ] Render the 3D board, cube snake, and target in the browser.
-- [ ] Add keyboard controls for all six movement axes.
-- [ ] Connect controls and game ticks to the engine.
-- [ ] Render score and best score.
-- [ ] Display playing, paused, and game-over states.
-- [ ] Implement restart and pause actions.
-- [ ] Persist the best score locally.
-- [ ] Verify the cube segments remain visually distinct during movement.
-
-Acceptance criteria:
-
-- A complete run starts in 3D, collects targets, ends, and can restart.
-- The head and body are visibly assembled from separate cubes.
-- Keyboard controls produce the same engine commands as VR controllers.
-- State changes are visible and announced where appropriate.
-- Invalid stored scores are ignored safely.
-- The complete 3D browser game passes tests and build validation.
-
-### Milestone 5: Spatial Presentation
-
-Goal: make the 2D arena feel like a spatial VR-ready game.
-
-Tasks:
-
-- [ ] Add a true 3D arena camera with visible cube-grid depth.
-- [ ] Use restrained cube lighting, depth cues, and motion.
-- [ ] Expose a comfortable fixed play area.
-- [ ] Add a reduced-motion mode.
-- [ ] Ensure UI text remains legible outside an immersive session.
-- [ ] Separate visual presentation from engine state.
-
-Acceptance criteria:
-
-- Spatial presentation does not alter game timing or rules.
-- Movement remains visually clear and easy to track.
-- Reduced-motion preferences are respected.
-- No decorative movement creates user discomfort.
-
-### Milestone 6: WebXR Entry
-
-Goal: enter and exit an immersive WebXR experience safely.
-
-Tasks:
-
-- [ ] Detect WebXR availability.
-- [ ] Display headset support state in the interface.
-- [ ] Add an immersive-session entry action.
-- [ ] Attach the game scene to a stable WebXR reference space.
-- [ ] Exit cleanly when the session ends.
-- [ ] Preserve game state across enter and exit actions.
-- [ ] Test capability and state handling with mocks.
-
-Acceptance criteria:
-
-- Unsupported browsers receive a clear fallback message.
-- WebXR entry requires a user gesture.
-- Entering and exiting never corrupt the game state.
-- A session failure leaves the browser view playable.
-
-### Milestone 7: VR Controls and Comfort
-
-Goal: make the game playable and comfortable on supported headsets.
-
-Tasks:
-
-- [ ] Add controller direction input where supported.
-- [ ] Add a controller direction scheme for six movement axes.
-- [ ] Map VR actions to the same engine commands as keyboard fallback.
-- [ ] Add comfort settings for snap turning or direction framing.
-- [ ] Add a clear VR pause and exit control.
-- [ ] Test control mappings independently of XR hardware.
-
-Acceptance criteria:
-
-- Every VR input uses a shared, tested command interface.
-- The player can pause and exit with the controller.
-- Head movement alone never changes gameplay direction.
-- Controller input remains consistent between arena and UI directions.
-
-### Milestone 8: Release Readiness
-
-Goal: produce a stable browser and WebXR playable release.
-
-Tasks:
-
-- [ ] Run desktop, mobile, and supported headset checks.
-- [ ] Verify unsupported WebXR fallback behavior.
-- [ ] Test a full run through restart.
-- [ ] Check accessibility and console warnings.
-- [ ] Verify HTTPS and WebXR deployment requirements.
-- [ ] Update setup and control documentation.
-- [ ] Prepare the first release build.
-
-Acceptance criteria:
-
-- A complete run works in browser fallback mode.
-- WebXR entry and exit work on a supported device.
-- Tests, typecheck, and production build pass.
-- README and controls match the implemented experience.
+- The prototype starts with one 5 cm cube on the floor, moving world-right every 0.5 seconds.
+- Each movement advances exactly one 5 cm cell; timing does not depend on frame rate.
+- A WebXR `select` action commits the nearest axis-aligned direction, applied at the next movement tick.
+- Controller pose changes without an interaction do not change the snake's direction.
+- No walls or boundary behavior constrain movement.
+- The same game state is rendered in desktop and immersive sessions.
+- Focused tests cover initial state, tick timing, six-axis direction changes, and mocked controller input.
 
 ## Approved Task Template
 
@@ -298,16 +179,13 @@ Acceptance criteria:
 
 None approved.
 
-Milestone 1 has an implementation-ready task list above. Wait for explicit selection of a task ID before implementation begins.
+Milestone 1 is implemented and its task list is unchanged. Milestone 2 is the first playable VR prototype. No Milestone 2 task is approved; wait for explicit selection of one task ID before implementation begins.
 
 ## Backlog
 
-- Decide arena dimensions and 3D coordinate system.
-- Decide cube size, spacing, and board wall presentation.
-- Decide the initial VR controller input scheme for six directions.
+- Decide final arena dimensions and boundary behavior if the prototype later grows beyond its wall-free scope.
 - Choose target browser and headset support matrix.
 - Define default VR comfort settings.
-- Decide whether controller input uses the thumbstick, face buttons, or both.
 - Determine whether target placement is deterministic in tests.
 
 ## Basic Rules
