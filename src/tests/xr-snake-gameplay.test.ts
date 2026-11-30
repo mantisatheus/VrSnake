@@ -123,4 +123,30 @@ describe("XR snake gameplay", () => {
         .distanceTo(new Vector3(-1, 0, 0)),
     ).toBeCloseTo(0);
   });
+
+  it("recognizes aim changes smaller than the former controller-switch threshold", () => {
+    const scene = createSceneFoundation().scene;
+    const controllers = [new Group(), new Group()];
+    const gameplay = createXRSnakeGameplay(scene, controllers);
+    const setSecondControllerAim = (angle: number) => {
+      controllers[1].quaternion.setFromUnitVectors(
+        new Vector3(0, 0, -1),
+        new Vector3(Math.sin(angle), 0, -Math.cos(angle)),
+      );
+    };
+
+    setSecondControllerAim(Math.PI / 4 - 0.005);
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.update();
+
+    setSecondControllerAim(Math.PI / 4 + 0.005);
+    gameplay.update();
+
+    const ray = scene.getObjectByName("VrSnake direction preview ray");
+    expect(
+      new Vector3(0, 1, 0)
+        .applyQuaternion(ray!.quaternion)
+        .distanceTo(new Vector3(1, 0, 0)),
+    ).toBeCloseTo(0);
+  });
 });

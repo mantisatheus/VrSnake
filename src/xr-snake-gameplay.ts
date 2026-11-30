@@ -22,7 +22,6 @@ import {
 import { advanceSnake, createMovementLoop } from "./snake-movement.ts";
 
 export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
-const CONTROLLER_AIM_CHANGE_THRESHOLD = 0.02;
 
 export interface XRSnakeGameplay {
   start(session: XRSession): void;
@@ -119,7 +118,7 @@ export function createXRSnakeGameplay(
         getControllerForward(controller),
       );
       if (previousForwards) {
-        let largestChange = CONTROLLER_AIM_CHANGE_THRESHOLD;
+        let largestChange = 0;
         for (let index = 0; index < forwards.length; index += 1) {
           const change = previousForwards[index].angleTo(forwards[index]);
           if (change > largestChange) {
