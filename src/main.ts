@@ -76,7 +76,7 @@ if (app) {
         gameplay,
       ),
     );
-    xrMenu = createXRRunMenu(foundation.camera, targetRays, {
+    xrMenu = createXRRunMenu(foundation.scene, targetRays, {
       onPause: () => gameplay.pause(),
       onResume: () => gameplay.resume(),
       onRestart: () => gameplay.restart(),

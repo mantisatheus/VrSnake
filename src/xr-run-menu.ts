@@ -8,7 +8,7 @@ import {
   SRGBColorSpace,
   Vector3,
   Object3D,
-  type Camera,
+  type Scene,
 } from "three";
 import { getControllerForward } from "./controller-direction.ts";
 import type { WebXRSessionService } from "./webxr-sessions.ts";
@@ -37,14 +37,14 @@ export interface XRRunMenu {
 }
 
 export function createXRRunMenu(
-  camera: Camera,
+  scene: Scene,
   controllers: readonly Object3D[],
   options: XRRunMenuOptions = {},
 ): XRRunMenu {
   const group = new Object3D();
   group.name = "VrSnake 3D menu";
-  group.position.set(0, 0.05, -1.2);
-  camera.add(group);
+  group.position.set(0, 1.2, -2);
+  scene.add(group);
 
   const cubes = new Map<string, Mesh>();
   const cubeDefinitions: readonly [string, string, number][] = [
@@ -120,13 +120,6 @@ export function createXRRunMenu(
     const visibleNames = new Set<string>();
     if (phase === "main-menu") {
       visibleNames.add("VrSnake 3D start");
-    } else if (phase === "running") {
-      visibleNames.add("VrSnake 3D pause");
-    } else if (phase === "paused") {
-      visibleNames.add("VrSnake 3D resume");
-    } else if (phase === "game-over") {
-      visibleNames.add("VrSnake 3D restart");
-      visibleNames.add("VrSnake 3D return");
     }
     for (const [name, cube] of cubes) {
       cube.visible = visibleNames.has(name);
@@ -202,7 +195,7 @@ export function createXRRunMenu(
     dispose() {
       removeListeners.forEach((removeListener) => removeListener());
       unsubscribe?.();
-      camera.remove(group);
+      scene.remove(group);
       for (const laser of lasers) {
         laser.parent?.remove(laser);
         laser.geometry.dispose();

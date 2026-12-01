@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05, M4-06, M4-07, and M4-08 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05, M4-06, M4-07, M4-08, and M4-09 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -121,6 +121,7 @@ Acceptance criteria:
 6. M4-06: Add a controller-clickable 3D/HUD menu.
 7. M4-07: Build the 3D vertical main menu.
 8. M4-08: Add controller A and B run controls.
+9. M4-09: Place the main menu in world space.
 
 ## M4-07: Build the 3D vertical main menu
 
@@ -158,5 +159,23 @@ Acceptance Criteria:
 - Repeated/released button states do not trigger duplicate actions.
 - Run controls work from supported standard controller `gamepad` button states.
 - Focused tests cover normal transitions and repeated-button edge cases.
+
+## M4-09: Place the main menu in world space
+
+Approval: Approved.
+
+- [x] Add the main menu and its cube buttons to the 3D scene as fixed world-space objects.
+- [x] Remove all menu grouping, positioning, and movement dependence on the XR camera/HUD.
+- [x] Keep controller laser pointers attached to tracked controllers and aimed toward world-space menu cubes.
+- [x] Hide or remove the main menu while gameplay is active.
+- [x] Test that the menu is a scene child and is not a camera child.
+
+Acceptance Criteria:
+
+- The main menu is visible before the run in a fixed location in the 3D scene.
+- Moving or rotating the XR camera does not move the menu.
+- Controller lasers point from controllers toward the world-scene menu cubes.
+- Selecting a world-space cube starts the corresponding action.
+- Focused tests verify scene ownership and camera independence.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.
