@@ -17,6 +17,7 @@ import {
   PerspectiveCamera,
   RGBAFormat,
   Scene,
+  type ColorRepresentation,
 } from "three";
 import {
   createInitialSnakeState,
@@ -91,6 +92,10 @@ export function createCube(): Mesh<BoxGeometry, MeshStandardMaterial> {
   return cube;
 }
 
+export function createToonMaterial(color: ColorRepresentation): MeshToonMaterial {
+  return new MeshToonMaterial({ color, gradientMap: snakeGradientMap });
+}
+
 export function createFloorPlane(): Mesh<PlaneGeometry, MeshStandardMaterial> {
   const floor = new Mesh(
     new PlaneGeometry(10, 10),
@@ -111,13 +116,7 @@ export function createSnakeSegment(
 ): Mesh<BoxGeometry, MeshToonMaterial> {
   const size = GRID_CELL_SIZE_METERS;
   const geometry = new BoxGeometry(size, size, size);
-  const segment = new Mesh(
-    geometry,
-    new MeshToonMaterial({
-      color: 0x75a7ff,
-      gradientMap: snakeGradientMap,
-    }),
-  );
+  const segment = new Mesh(geometry, createToonMaterial(0x75a7ff));
   segment.name = "VrSnake segment";
   segment.position.set(
     position.x * size,

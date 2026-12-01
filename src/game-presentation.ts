@@ -1,8 +1,10 @@
 import {
+  BoxGeometry,
   CanvasTexture,
+  EdgesGeometry,
+  LineBasicMaterial,
+  LineSegments,
   Mesh,
-  MeshStandardMaterial,
-  SphereGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
@@ -10,6 +12,7 @@ import {
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
+import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
 
 export interface GamePresentation {
@@ -21,16 +24,24 @@ export function createGamePresentation(
   scene: Scene,
   camera: Camera,
 ): GamePresentation {
+  const targetSize = 0.04;
   const target = new Mesh(
-    new SphereGeometry(GRID_CELL_SIZE_METERS * 0.35, 16, 12),
-    new MeshStandardMaterial({
-      color: 0xffc857,
-      emissive: 0x5b3300,
-      roughness: 0.4,
-      metalness: 0.05,
-    }),
+    new BoxGeometry(targetSize, targetSize, targetSize),
+    createToonMaterial(0xff0000),
   );
   target.name = "VrSnake target";
+  const outlineBaseGeometry = new BoxGeometry(
+    targetSize * 1.02,
+    targetSize * 1.02,
+    targetSize * 1.02,
+  );
+  const targetOutline = new LineSegments(
+    new EdgesGeometry(outlineBaseGeometry),
+    new LineBasicMaterial({ color: 0x000000 }),
+  );
+  outlineBaseGeometry.dispose();
+  targetOutline.name = "VrSnake target outline";
+  target.add(targetOutline);
   scene.add(target);
 
   const canvas = document.createElement("canvas");
@@ -41,6 +52,8 @@ export function createGamePresentation(
     scene.remove(target);
     target.geometry.dispose();
     target.material.dispose();
+    targetOutline.geometry.dispose();
+    targetOutline.material.dispose();
     throw new Error("Unable to create the game HUD canvas context.");
   }
 
@@ -77,6 +90,8 @@ export function createGamePresentation(
       camera.remove(hud);
       target.geometry.dispose();
       target.material.dispose();
+      targetOutline.geometry.dispose();
+      targetOutline.material.dispose();
       texture.dispose();
       hud.material.dispose();
     },
