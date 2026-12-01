@@ -1,8 +1,13 @@
 import {
+  BackSide,
   BoxGeometry,
   Color,
+  DataTexture,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
+  MeshToonMaterial,
+  NearestFilter,
   PlaneGeometry,
   PerspectiveCamera,
   Scene,
@@ -80,5 +85,30 @@ describe("snake scene objects", () => {
       depth: 0.05,
     });
     expect(segment.position.toArray()).toEqual([0.1, 0.025, -0.05]);
+  });
+
+  it("uses stepped toon shading and a black back-face outline for snake segments", () => {
+    const segment = createSnakeSegment({ x: 0, y: 0, z: 0 });
+    const gradientMap = segment.material.gradientMap;
+    const outline = segment.getObjectByName("VrSnake segment outline");
+
+    expect(segment.material).toBeInstanceOf(MeshToonMaterial);
+    expect(gradientMap).toBeInstanceOf(DataTexture);
+    if (!(gradientMap instanceof DataTexture) || !gradientMap.image.data) {
+      throw new Error("Snake segment toon gradient is missing.");
+    }
+    expect(gradientMap.magFilter).toBe(NearestFilter);
+    expect(Array.from(gradientMap.image.data)).toEqual([
+      48, 48, 48, 255, 128, 128, 128, 255, 255, 255, 255, 255,
+    ]);
+    if (
+      !(outline instanceof Mesh) ||
+      !(outline.material instanceof MeshBasicMaterial)
+    ) {
+      throw new Error("Snake segment outline is missing.");
+    }
+    expect(outline.material.color.getHex()).toBe(0x000000);
+    expect(outline.material.side).toBe(BackSide);
+    expect(outline.scale.x).toBeGreaterThan(1);
   });
 });

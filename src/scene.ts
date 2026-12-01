@@ -1,12 +1,18 @@
 import {
   AmbientLight,
+  BackSide,
   BoxGeometry,
   Color,
+  DataTexture,
   DirectionalLight,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
+  MeshToonMaterial,
+  NearestFilter,
   PlaneGeometry,
   PerspectiveCamera,
+  RGBAFormat,
   Scene,
 } from "three";
 import {
@@ -19,6 +25,21 @@ export interface SceneFoundation {
   scene: Scene;
   camera: PerspectiveCamera;
 }
+
+const snakeGradientMap = new DataTexture(
+  new Uint8Array([
+    48, 48, 48, 255,
+    128, 128, 128, 255,
+    255, 255, 255, 255,
+  ]),
+  3,
+  1,
+  RGBAFormat,
+);
+snakeGradientMap.magFilter = NearestFilter;
+snakeGradientMap.minFilter = NearestFilter;
+snakeGradientMap.generateMipmaps = false;
+snakeGradientMap.needsUpdate = true;
 
 export function createCube(): Mesh<BoxGeometry, MeshStandardMaterial> {
   const geometry = new BoxGeometry(1, 1, 1);
@@ -51,17 +72,24 @@ export function createFloorPlane(): Mesh<PlaneGeometry, MeshStandardMaterial> {
 
 export function createSnakeSegment(
   position: GridPosition,
-): Mesh<BoxGeometry, MeshStandardMaterial> {
+): Mesh<BoxGeometry, MeshToonMaterial> {
   const size = GRID_CELL_SIZE_METERS;
+  const geometry = new BoxGeometry(size, size, size);
   const segment = new Mesh(
-    new BoxGeometry(size, size, size),
-    new MeshStandardMaterial({
+    geometry,
+    new MeshToonMaterial({
       color: 0x75a7ff,
-      roughness: 0.35,
-      metalness: 0.15,
+      gradientMap: snakeGradientMap,
     }),
   );
   segment.name = "VrSnake segment";
+  const outline = new Mesh(
+    geometry,
+    new MeshBasicMaterial({ color: 0x000000, side: BackSide }),
+  );
+  outline.name = "VrSnake segment outline";
+  outline.scale.setScalar(1.12);
+  segment.add(outline);
   segment.position.set(
     position.x * size,
     (position.y + 0.5) * size,
