@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  Color,
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -16,6 +17,13 @@ import {
 } from "../scene.ts";
 
 describe("createSceneFoundation", () => {
+  it("uses a gray scene background", () => {
+    const foundation = createSceneFoundation();
+
+    expect(foundation.scene.background).toBeInstanceOf(Color);
+    expect((foundation.scene.background as Color).getHex()).toBe(0x808080);
+  });
+
   it("creates a scene, perspective camera, and environment light", () => {
     const foundation = createSceneFoundation();
 

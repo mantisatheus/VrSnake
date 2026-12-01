@@ -1,6 +1,7 @@
 import {
   AmbientLight,
   BoxGeometry,
+  Color,
   DirectionalLight,
   Mesh,
   MeshStandardMaterial,
@@ -72,6 +73,7 @@ export function createSnakeSegment(
 export function createSceneFoundation(aspect = 1): SceneFoundation {
   const scene = new Scene();
   scene.name = "VrSnake scene";
+  scene.background = new Color(0x808080);
 
   const camera = new PerspectiveCamera(52, aspect, 0.1, 100);
   camera.name = "VrSnake camera";
