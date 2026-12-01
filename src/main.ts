@@ -55,6 +55,9 @@ if (app) {
         gameplay,
       ),
     );
-    void createRunMenu(app, undefined, sessions);
+    void createRunMenu(app, undefined, sessions, {
+      onPause: () => gameplay.pause(),
+      onResume: () => gameplay.resume(),
+    });
   }
 }

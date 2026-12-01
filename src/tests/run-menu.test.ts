@@ -96,4 +96,33 @@ describe("createRunMenu", () => {
     expect(menu.startButton.hidden).toBe(true);
     expect(xrSystem.requestSession).not.toHaveBeenCalled();
   });
+
+  it("offers pause and resume actions while a run is active", async () => {
+    const session = createSession();
+    const xrSystem = {
+      isSessionSupported: vi.fn().mockResolvedValue(true),
+      requestSession: vi.fn().mockResolvedValue(session),
+    };
+    const onPause = vi.fn();
+    const onResume = vi.fn();
+    const sessions = createWebXRSessionService(xrSystem);
+    const menu = createRunMenu(
+      document.createElement("div"),
+      createWebXRCapabilityService(xrSystem),
+      sessions,
+      { onPause, onResume },
+    );
+
+    await menu.ready;
+    menu.startButton.click();
+    await waitFor(() => expect(menu.phase).toBe("running"));
+
+    menu.pauseButton.click();
+    expect(onPause).toHaveBeenCalledOnce();
+    expect(menu.status.textContent).toBe("VR run paused.");
+
+    menu.resumeButton.click();
+    expect(onResume).toHaveBeenCalledOnce();
+    expect(menu.status.textContent).toBe("VR run resumed.");
+  });
 });

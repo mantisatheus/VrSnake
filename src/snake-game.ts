@@ -11,7 +11,7 @@ import {
 } from "./snake-movement.ts";
 import { chooseTargetPosition } from "./target-placement.ts";
 
-export type SnakeGameStatus = "playing" | "game-over";
+export type SnakeGameStatus = "playing" | "paused" | "game-over";
 
 export interface SnakeGameState {
   readonly snake: SnakeState;
@@ -24,6 +24,8 @@ export interface SnakeGameState {
 export interface SnakeGameLoop {
   start(): void;
   stop(): void;
+  pause(): void;
+  resume(): void;
   setDirection(direction: SnakeState["direction"]): void;
   getState(): SnakeGameState;
 }
@@ -50,7 +52,7 @@ export function advanceSnakeGame(
   state: SnakeGameState,
   random: () => number = Math.random,
 ): SnakeGameState {
-  if (state.status === "game-over") {
+  if (state.status !== "playing") {
     return state;
   }
 
@@ -109,6 +111,22 @@ export function createSnakeGameLoop(
     },
     stop() {
       movement.stop();
+    },
+    pause() {
+      if (state.status !== "playing") {
+        return;
+      }
+      movement.stop();
+      state = { ...state, status: "paused" };
+      onStateChange?.(state);
+    },
+    resume() {
+      if (state.status !== "paused") {
+        return;
+      }
+      state = { ...state, status: "playing" };
+      onStateChange?.(state);
+      movement.start();
     },
     setDirection(direction) {
       if (state.status === "playing") {

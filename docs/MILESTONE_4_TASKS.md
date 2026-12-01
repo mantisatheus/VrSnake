@@ -27,11 +27,11 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Add independent paused and resumed run states around the existing game loop.
-- [ ] Pause stops future movement ticks and resumes from the same snake, target, score, and direction.
-- [ ] Prevent repeated pause or resume calls from creating duplicate movement loops.
-- [ ] Expose pause and resume as accessible menu actions, plus supported controller actions when available.
-- [ ] Test pause timing, resume timing, state preservation, and idempotent loop lifecycle.
+- [x] Add independent paused and resumed run states around the existing game loop.
+- [x] Pause stops future movement ticks and resumes from the same snake, target, score, and direction.
+- [x] Prevent repeated pause or resume calls from creating duplicate movement loops.
+- [x] Expose pause and resume as accessible menu actions, plus supported controller actions when available.
+- [x] Test pause timing, resume timing, state preservation, and idempotent loop lifecycle.
 
 Acceptance criteria:
 

@@ -152,6 +152,22 @@ canvas {
   opacity: 0.8;
 }
 
+.run-menu-control {
+  min-width: 12rem;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-h);
+  font: 700 1rem/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.run-menu-control:focus-visible {
+  outline: 3px solid var(--text-h);
+  outline-offset: 4px;
+}
+
 .run-menu-status {
   min-height: 1.45rem;
   margin: 0;

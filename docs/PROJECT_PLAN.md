@@ -238,7 +238,7 @@ Acceptance criteria:
 
 ## Active Task
 
-M4-02: Pause and resume without duplicate movement loops.
+M4-03: Restart and return to the main menu.
 
 Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 is the next planned milestone and requires explicit approval before implementation.
 

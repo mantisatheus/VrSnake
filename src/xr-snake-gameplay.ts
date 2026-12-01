@@ -35,6 +35,8 @@ export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
 export interface XRSnakeGameplay {
   start(session: XRSession): void;
   stop(): void;
+  pause(): void;
+  resume(): void;
   update(): void;
   selectDirection(direction: SnakeDirection): void;
   getState(): SnakeGameState;
@@ -142,6 +144,15 @@ export function createXRSnakeGameplay(
         disposeSelect();
         disposeSelect = undefined;
       }
+    },
+    pause() {
+      gameLoop.pause();
+      previewRay.visible = false;
+    },
+    resume() {
+      gameLoop.resume();
+      previewRay.visible = gameLoop.getState().status === "playing";
+      syncPreviewRay(gameLoop.getState().snake);
     },
     update() {
       if (
