@@ -189,6 +189,8 @@ Acceptance criteria:
 - Comfort settings are available from the menu and reduced-motion behavior is respected.
 - Tests cover state transitions and prevent duplicate movement loops.
 
+Detailed tasks: [MILESTONE_4_TASKS.md](MILESTONE_4_TASKS.md).
+
 ### Milestone 5: Sound Effects
 
 Goal: add restrained audio feedback for important gameplay and menu events.
@@ -238,7 +240,7 @@ Acceptance criteria:
 
 None.
 
-Milestone 1 is implemented. M2-01 through M2-06 are complete. Milestone 3 is the next planned milestone and requires explicit approval before implementation.
+Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 is the next planned milestone and requires explicit approval before implementation.
 
 ## Backlog
 
