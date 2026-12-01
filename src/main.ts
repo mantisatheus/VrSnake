@@ -2,7 +2,7 @@ import { WebGLRenderer } from "three";
 import "./style.css";
 import { createTrackedControllers } from "./controller-visuals.ts";
 import { createSceneFoundation } from "./scene.ts";
-import { createVrEntryAction } from "./vr-entry-action.ts";
+import { createRunMenu } from "./run-menu.ts";
 import { createWebXRSessionService } from "./webxr-sessions.ts";
 import { createXRRenderingLifecycle } from "./xr-rendering.ts";
 import { createXRSnakeGameplay } from "./xr-snake-gameplay.ts";
@@ -55,6 +55,6 @@ if (app) {
         gameplay,
       ),
     );
-    createVrEntryAction(app, undefined, sessions);
+    void createRunMenu(app, undefined, sessions);
   }
 }

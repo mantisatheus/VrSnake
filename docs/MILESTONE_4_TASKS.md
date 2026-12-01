@@ -10,11 +10,11 @@ Checklist boxes track implementation completion.
 
 Approval: Approved.
 
-- [ ] Replace or extend the current VR entry control with a clear main-menu start action.
-- [ ] Starting a run requests an immersive VR session only after a user gesture.
-- [ ] Enter the run menu state and create a fresh initial game state before immersive gameplay begins.
-- [ ] Return to a usable desktop scene and show a clear status if XR entry fails.
-- [ ] Test menu display, start gestures, successful entry, and session-entry failure.
+- [x] Replace or extend the current VR entry control with a clear main-menu start action.
+- [x] Starting a run requests an immersive VR session only after a user gesture.
+- [x] Enter the run menu state and create a fresh initial game state before immersive gameplay begins.
+- [x] Return to a usable desktop scene and show a clear status if XR entry fails.
+- [x] Test menu display, start gestures, successful entry, and session-entry failure.
 
 Acceptance criteria:
 
