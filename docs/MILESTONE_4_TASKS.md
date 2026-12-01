@@ -8,7 +8,7 @@ Checklist boxes track implementation completion.
 
 ## M4-01: Add the main menu and start a run
 
-Approval: Not approved.
+Approval: Approved.
 
 - [ ] Replace or extend the current VR entry control with a clear main-menu start action.
 - [ ] Starting a run requests an immersive VR session only after a user gesture.
@@ -25,7 +25,7 @@ Acceptance criteria:
 
 ## M4-02: Pause and resume without duplicate movement loops
 
-Approval: Not approved.
+Approval: Approved.
 
 - [ ] Add independent paused and resumed run states around the existing game loop.
 - [ ] Pause stops future movement ticks and resumes from the same snake, target, score, and direction.
@@ -42,7 +42,7 @@ Acceptance criteria:
 
 ## M4-03: Restart and return to the main menu
 
-Approval: Not approved.
+Approval: Approved.
 
 - [ ] Add a restart action that resets the snake, direction, target, and current score while preserving the best score.
 - [ ] Add a return-to-menu action that leaves the active run and does not leave a movement loop running.
@@ -78,7 +78,7 @@ Acceptance criteria:
 
 ## M4-05: Integrate and verify the complete menu flow
 
-Approval: Not approved.
+Approval: Approved.
 
 - [ ] Connect the main menu, run lifecycle, pause/resume, restart, return-to-menu, status UI, and comfort setting.
 - [ ] Ensure session entry/exit and game-over states never leave duplicate loops or listeners active.

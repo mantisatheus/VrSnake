@@ -238,7 +238,7 @@ Acceptance criteria:
 
 ## Active Task
 
-None.
+M4-01: Add the main menu and start a run.
 
 Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 is the next planned milestone and requires explicit approval before implementation.
 
