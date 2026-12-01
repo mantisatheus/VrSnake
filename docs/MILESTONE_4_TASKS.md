@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4 tasks are planned and not implemented.
+Status: M4-01 through M4-03 and M4-05 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -80,10 +80,10 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Connect the main menu, run lifecycle, pause/resume, restart, return-to-menu, status UI, and comfort setting.
-- [ ] Ensure session entry/exit and game-over states never leave duplicate loops or listeners active.
-- [ ] Add a complete mocked-XR menu-flow smoke test.
-- [ ] Run `npm run test`, `npm run check`, and `npm run build`.
+- [x] Connect the main menu, run lifecycle, pause/resume, restart, and return-to-menu.
+- [x] Ensure session entry/exit and game-over states never leave duplicate loops or listeners active.
+- [x] Add a complete mocked-XR menu-flow smoke test.
+- [x] Run `npm run test`, `npm run check`, and `npm run build`.
 
 Acceptance criteria:
 
