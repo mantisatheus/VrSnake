@@ -129,7 +129,7 @@ export function createXRRunMenu(
     });
   };
 
-  setPhase("main-menu");
+  setPhase("starting");
 
   const removeListeners = controllers.map((controller) => {
     const eventTarget = controller as Object3D & {
@@ -185,7 +185,7 @@ export function createXRRunMenu(
   });
 
   const unsubscribe = options.sessions?.subscribe((state) => {
-    setPhase(state === "active" ? "running" : "main-menu");
+    setPhase(state === "active" ? "main-menu" : "starting");
   });
 
   return {

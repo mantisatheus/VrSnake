@@ -35,6 +35,7 @@ if (app) {
       foundation.camera,
       targetRays,
       {
+        waitForMenuStart: true,
         onStateChange: (state) => {
           xrMenu?.setPhase(
             state.status === "game-over"
@@ -85,7 +86,8 @@ if (app) {
         void sessions.leaveImmersiveVr();
       },
       onStart: () => {
-        void sessions.enterImmersiveVr();
+        gameplay.beginRun();
+        xrMenu?.setPhase("running");
       },
       sessions,
     });

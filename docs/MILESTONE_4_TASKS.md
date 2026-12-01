@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05, M4-06, M4-07, M4-08, and M4-09 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05 through M4-10 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -122,6 +122,7 @@ Acceptance criteria:
 7. M4-07: Build the 3D vertical main menu.
 8. M4-08: Add controller A and B run controls.
 9. M4-09: Place the main menu in world space.
+10. M4-10: Start the game only after selecting Play.
 
 ## M4-07: Build the 3D vertical main menu
 
@@ -177,5 +178,23 @@ Acceptance Criteria:
 - Controller lasers point from controllers toward the world-scene menu cubes.
 - Selecting a world-space cube starts the corresponding action.
 - Focused tests verify scene ownership and camera independence.
+
+## M4-10: Start the game only after selecting Play
+
+Approval: Approved.
+
+- [x] Show the world-space main menu immediately after a successful immersive VR entry.
+- [x] Keep snake movement stopped while the main menu is visible.
+- [x] Hide the main menu and start the run only when the user selects the Play cube.
+- [x] Preserve A/B controls and session exit behavior after the run starts.
+- [x] Test XR entry, menu visibility, Play selection, movement start, and menu hiding.
+
+Acceptance Criteria:
+
+- Entering VR does not start movement before Play is selected.
+- The Play cube is visible only in the pre-run world-space menu.
+- Selecting Play hides the menu and starts exactly one movement loop.
+- Exiting or restarting returns behavior to the appropriate menu or run state.
+- A mocked XR flow covers session entry through Play selection.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

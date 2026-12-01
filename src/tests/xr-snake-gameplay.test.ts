@@ -40,6 +40,34 @@ describe("XR snake gameplay", () => {
     vi.restoreAllMocks();
   });
 
+  it("waits for Play before starting movement", () => {
+    vi.useFakeTimers();
+    const scene = new Scene();
+    const gameplay = createGameplay(scene, [], { waitForMenuStart: true });
+
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    vi.advanceTimersByTime(2_000);
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 0,
+      y: 20,
+      z: 0,
+    });
+
+    gameplay.beginRun();
+    vi.advanceTimersByTime(499);
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 0,
+      y: 20,
+      z: 0,
+    });
+    vi.advanceTimersByTime(1);
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 1,
+      y: 20,
+      z: 0,
+    });
+  });
+
   it("starts and stops movement without resetting state", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();

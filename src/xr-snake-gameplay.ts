@@ -36,6 +36,7 @@ export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
 export interface XRSnakeGameplay {
   start(session: XRSession): void;
   stop(): void;
+  beginRun(): void;
   pause(): void;
   resume(): void;
   restart(): void;
@@ -50,6 +51,7 @@ export interface XRSnakeGameplayOptions {
   readonly bestScoreStorage?: BestScoreStoragePort;
   readonly onStateChange?: (state: SnakeGameState) => void;
   readonly onExit?: () => void;
+  readonly waitForMenuStart?: boolean;
 }
 
 export function createXRSnakeGameplay(
@@ -60,6 +62,7 @@ export function createXRSnakeGameplay(
 ): XRSnakeGameplay {
   const random = options.random ?? Math.random;
   const onStateChange = options.onStateChange;
+  const waitForMenuStart = options.waitForMenuStart ?? false;
   let activeSession: XRSession | undefined;
   const storage = options.bestScoreStorage ?? window.localStorage;
   const bestScoreStore = createBestScoreStore(storage);
@@ -163,7 +166,21 @@ export function createXRSnakeGameplay(
       previewRay.visible = gameLoop.getState().status === "playing";
       previousForwards = undefined;
       syncPreviewRay(gameLoop.getState().snake);
+      if (waitForMenuStart) {
+        gameLoop.stop();
+        previewRay.visible = false;
+      } else {
+        gameLoop.start();
+      }
+    },
+    beginRun() {
+      if (gameLoop.getState().status !== "playing") {
+        return;
+      }
+      gameLoop.stop();
       gameLoop.start();
+      previewRay.visible = true;
+      syncPreviewRay(gameLoop.getState().snake);
     },
     stop() {
       activeSession = undefined;

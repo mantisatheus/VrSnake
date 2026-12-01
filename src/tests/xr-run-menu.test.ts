@@ -38,6 +38,7 @@ describe("createXRRunMenu", () => {
     const laser = controller.getObjectByName("VrSnake menu controller laser");
 
     expect(menu.group).toBeDefined();
+    menu.setPhase("main-menu");
     expect(camera.getObjectByName("VrSnake 3D menu")).toBeUndefined();
     expect(scene.getObjectByName("VrSnake 3D menu")).toBe(menu.group);
     expect(upper?.geometry).toBeInstanceOf(BoxGeometry);
@@ -81,6 +82,7 @@ describe("createXRRunMenu", () => {
       onRestart,
       onReturn,
     });
+    menu.setPhase("main-menu");
     controller.quaternion.setFromUnitVectors(
       new Vector3(0, 0, -1),
       new Vector3(0, 0.7, -1).normalize(),
