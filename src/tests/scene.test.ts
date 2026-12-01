@@ -1,10 +1,10 @@
 import {
-  BackSide,
   BoxGeometry,
   Color,
   DataTexture,
+  LineBasicMaterial,
+  LineSegments,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   MeshToonMaterial,
   NearestFilter,
@@ -18,6 +18,7 @@ import {
   createCube,
   createFloorPlane,
   createSceneFoundation,
+  createSnakeOutline,
   createSnakeSegment,
 } from "../scene.ts";
 
@@ -87,10 +88,10 @@ describe("snake scene objects", () => {
     expect(segment.position.toArray()).toEqual([0.1, 0.025, -0.05]);
   });
 
-  it("uses stepped toon shading and a black back-face outline for snake segments", () => {
+  it("uses stepped toon shading and black contours for snake segments", () => {
     const segment = createSnakeSegment({ x: 0, y: 0, z: 0 });
     const gradientMap = segment.material.gradientMap;
-    const outline = segment.getObjectByName("VrSnake segment outline");
+    const outline = createSnakeOutline([{ x: 0, y: 0, z: 0 }]);
 
     expect(segment.material).toBeInstanceOf(MeshToonMaterial);
     expect(gradientMap).toBeInstanceOf(DataTexture);
@@ -101,14 +102,25 @@ describe("snake scene objects", () => {
     expect(Array.from(gradientMap.image.data)).toEqual([
       48, 48, 48, 255, 128, 128, 128, 255, 255, 255, 255, 255,
     ]);
-    if (
-      !(outline instanceof Mesh) ||
-      !(outline.material instanceof MeshBasicMaterial)
-    ) {
-      throw new Error("Snake segment outline is missing.");
-    }
+    expect(outline).toBeInstanceOf(LineSegments);
+    expect(outline.material).toBeInstanceOf(LineBasicMaterial);
     expect(outline.material.color.getHex()).toBe(0x000000);
-    expect(outline.material.side).toBe(BackSide);
-    expect(outline.scale.x).toBeGreaterThan(1);
+  });
+
+  it("omits the shared contour between adjacent snake segments", () => {
+    const outline = createSnakeOutline([
+      { x: 0, y: 0, z: 0 },
+      { x: 1, y: 0, z: 0 },
+    ]);
+    const positions = outline.geometry.getAttribute("position");
+    const seamX = GRID_CELL_SIZE_METERS / 2;
+    let hasSharedSeam = false;
+    for (let index = 0; index < positions.count; index += 2) {
+      hasSharedSeam ||=
+        Math.abs(positions.getX(index) - seamX) < 0.0001 &&
+        Math.abs(positions.getX(index + 1) - seamX) < 0.0001;
+    }
+
+    expect(hasSharedSeam).toBe(false);
   });
 });

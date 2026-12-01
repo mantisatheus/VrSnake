@@ -28,7 +28,7 @@ import {
   createSnakeGameState,
   type SnakeGameState,
 } from "./snake-game.ts";
-import { createSnakeSegment } from "./scene.ts";
+import { createSnakeSegment, syncSnakeOutline } from "./scene.ts";
 
 export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
 
@@ -203,4 +203,5 @@ function syncSnakeSegments(scene: Scene, state: SnakeState): void {
       position.z * GRID_CELL_SIZE_METERS,
     );
   }
+  syncSnakeOutline(scene, state.segments);
 }

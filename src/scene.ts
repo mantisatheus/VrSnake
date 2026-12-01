@@ -1,12 +1,15 @@
 import {
   AmbientLight,
-  BackSide,
+  BufferGeometry,
   BoxGeometry,
   Color,
   DataTexture,
   DirectionalLight,
+  EdgesGeometry,
+  Float32BufferAttribute,
+  LineBasicMaterial,
+  LineSegments,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   MeshToonMaterial,
   NearestFilter,
@@ -40,6 +43,39 @@ snakeGradientMap.magFilter = NearestFilter;
 snakeGradientMap.minFilter = NearestFilter;
 snakeGradientMap.generateMipmaps = false;
 snakeGradientMap.needsUpdate = true;
+
+const snakeCellFaces = [
+  {
+    direction: { x: 1, y: 0, z: 0 },
+    normal: { x: 1, y: 0, z: 0 },
+    corners: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]],
+  },
+  {
+    direction: { x: -1, y: 0, z: 0 },
+    normal: { x: -1, y: 0, z: 0 },
+    corners: [[-1, -1, 1], [-1, 1, 1], [-1, 1, -1], [-1, -1, -1]],
+  },
+  {
+    direction: { x: 0, y: 1, z: 0 },
+    normal: { x: 0, y: 1, z: 0 },
+    corners: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]],
+  },
+  {
+    direction: { x: 0, y: -1, z: 0 },
+    normal: { x: 0, y: -1, z: 0 },
+    corners: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]],
+  },
+  {
+    direction: { x: 0, y: 0, z: 1 },
+    normal: { x: 0, y: 0, z: 1 },
+    corners: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+  },
+  {
+    direction: { x: 0, y: 0, z: -1 },
+    normal: { x: 0, y: 0, z: -1 },
+    corners: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]],
+  },
+] as const;
 
 export function createCube(): Mesh<BoxGeometry, MeshStandardMaterial> {
   const geometry = new BoxGeometry(1, 1, 1);
@@ -83,19 +119,36 @@ export function createSnakeSegment(
     }),
   );
   segment.name = "VrSnake segment";
-  const outline = new Mesh(
-    geometry,
-    new MeshBasicMaterial({ color: 0x000000, side: BackSide }),
-  );
-  outline.name = "VrSnake segment outline";
-  outline.scale.setScalar(1.12);
-  segment.add(outline);
   segment.position.set(
     position.x * size,
     (position.y + 0.5) * size,
     position.z * size,
   );
   return segment;
+}
+
+export function createSnakeOutline(
+  segments: readonly GridPosition[],
+): LineSegments<EdgesGeometry, LineBasicMaterial> {
+  const outline = new LineSegments(
+    createSnakeOutlineGeometry(segments),
+    new LineBasicMaterial({ color: 0x000000 }),
+  );
+  outline.name = "VrSnake outline";
+  return outline;
+}
+
+export function syncSnakeOutline(
+  scene: Scene,
+  segments: readonly GridPosition[],
+): void {
+  const outline = scene.getObjectByName("VrSnake outline");
+  if (outline instanceof LineSegments) {
+    outline.geometry.dispose();
+    outline.geometry = createSnakeOutlineGeometry(segments);
+    return;
+  }
+  scene.add(createSnakeOutline(segments));
 }
 
 export function createSceneFoundation(aspect = 1): SceneFoundation {
@@ -114,6 +167,7 @@ export function createSceneFoundation(aspect = 1): SceneFoundation {
   scene.add(
     createFloorPlane(),
     ...initialSnake.segments.map(createSnakeSegment),
+    createSnakeOutline(initialSnake.segments),
   );
 
   const keyLight = new DirectionalLight(0xffffff, 2.2);
@@ -121,4 +175,55 @@ export function createSceneFoundation(aspect = 1): SceneFoundation {
   scene.add(keyLight);
 
   return { scene, camera };
+}
+
+function createSnakeOutlineGeometry(
+  segments: readonly GridPosition[],
+): EdgesGeometry {
+  const occupiedCells = new Set(
+    segments.map(({ x, y, z }) => `${x},${y},${z}`),
+  );
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  const halfSize = GRID_CELL_SIZE_METERS / 2;
+  const outlineOffset = GRID_CELL_SIZE_METERS * 0.01;
+
+  for (const segment of segments) {
+    const center = {
+      x: segment.x * GRID_CELL_SIZE_METERS,
+      y: (segment.y + 0.5) * GRID_CELL_SIZE_METERS,
+      z: segment.z * GRID_CELL_SIZE_METERS,
+    };
+
+    for (const face of snakeCellFaces) {
+      const neighborKey = `${segment.x + face.direction.x},${segment.y + face.direction.y},${segment.z + face.direction.z}`;
+      if (occupiedCells.has(neighborKey)) {
+        continue;
+      }
+
+      const firstVertex = vertices.length / 3;
+      for (const [x, y, z] of face.corners) {
+        vertices.push(
+          center.x + x * halfSize + face.normal.x * outlineOffset,
+          center.y + y * halfSize + face.normal.y * outlineOffset,
+          center.z + z * halfSize + face.normal.z * outlineOffset,
+        );
+      }
+      indices.push(
+        firstVertex,
+        firstVertex + 1,
+        firstVertex + 2,
+        firstVertex,
+        firstVertex + 2,
+        firstVertex + 3,
+      );
+    }
+  }
+
+  const surface = new BufferGeometry();
+  surface.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  surface.setIndex(indices);
+  const outlineGeometry = new EdgesGeometry(surface, 1);
+  surface.dispose();
+  return outlineGeometry;
 }
