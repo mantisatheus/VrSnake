@@ -48,6 +48,24 @@ describe("createWebXRSessionService", () => {
     expect(service.state).toBe("inactive");
   });
 
+  it("ends an active session through a user-controlled leave action", async () => {
+    const session = createSession();
+    const lifecycle = {
+      start: vi.fn().mockResolvedValue(undefined),
+      stop: vi.fn(),
+    };
+    const service = createWebXRSessionService(
+      { requestSession: vi.fn().mockResolvedValue(session) },
+      lifecycle,
+    );
+
+    await service.enterImmersiveVr();
+    await service.leaveImmersiveVr();
+
+    expect(session.end).toHaveBeenCalledOnce();
+    expect(service.state).toBe("inactive");
+  });
+
   it("ends the session and restores rendering when XR setup fails", async () => {
     const error = new Error("Reference space unavailable");
     const session = createSession();

@@ -58,6 +58,11 @@ if (app) {
     void createRunMenu(app, undefined, sessions, {
       onPause: () => gameplay.pause(),
       onResume: () => gameplay.resume(),
+      onRestart: () => gameplay.restart(),
+      onReturn: () => {
+        gameplay.returnToMenu();
+        void sessions.leaveImmersiveVr();
+      },
     });
   }
 }

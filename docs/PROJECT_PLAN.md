@@ -238,7 +238,7 @@ Acceptance criteria:
 
 ## Active Task
 
-M4-03: Restart and return to the main menu.
+M4-05: Integrate and verify the complete menu flow.
 
 Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 is the next planned milestone and requires explicit approval before implementation.
 

@@ -18,6 +18,7 @@ export interface WebXRSessionLifecycle {
 export interface WebXRSessionService {
   readonly state: WebXRSessionState;
   enterImmersiveVr(): Promise<void>;
+  leaveImmersiveVr(): Promise<void>;
   subscribe(listener: WebXRSessionStateListener): () => void;
 }
 
@@ -27,6 +28,7 @@ export function createWebXRSessionService(
 ): WebXRSessionService {
   let state: WebXRSessionState = "inactive";
   let requestPending = false;
+  let activeSession: XRSession | undefined;
   const listeners = new Set<WebXRSessionStateListener>();
 
   const setState = (nextState: WebXRSessionState) => {
@@ -65,6 +67,7 @@ export function createWebXRSessionService(
           "end",
           () => {
             ended = true;
+            activeSession = undefined;
             setState("inactive");
             if (lifecycleReady) {
               queueMicrotask(() => lifecycle?.stop());
@@ -77,6 +80,7 @@ export function createWebXRSessionService(
         if (ended) {
           lifecycle?.stop();
         } else {
+          activeSession = session;
           setState("active");
         }
       } catch (error) {
@@ -96,6 +100,12 @@ export function createWebXRSessionService(
       } finally {
         requestPending = false;
       }
+    },
+    async leaveImmersiveVr() {
+      if (!activeSession) {
+        return;
+      }
+      await activeSession.end();
     },
     subscribe(listener) {
       listeners.add(listener);

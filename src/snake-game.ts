@@ -26,6 +26,7 @@ export interface SnakeGameLoop {
   stop(): void;
   pause(): void;
   resume(): void;
+  restart(initialState: SnakeGameState): void;
   setDirection(direction: SnakeState["direction"]): void;
   getState(): SnakeGameState;
 }
@@ -127,6 +128,11 @@ export function createSnakeGameLoop(
       state = { ...state, status: "playing" };
       onStateChange?.(state);
       movement.start();
+    },
+    restart(initialState) {
+      movement.stop();
+      state = initialState;
+      onStateChange?.(state);
     },
     setDirection(direction) {
       if (state.status === "playing") {

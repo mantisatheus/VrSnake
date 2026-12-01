@@ -11,6 +11,8 @@ export interface RunMenuOptions {
   readonly onStart?: () => void;
   readonly onPause?: () => void;
   readonly onResume?: () => void;
+  readonly onRestart?: () => void;
+  readonly onReturn?: () => void;
 }
 
 export interface RunMenu {
@@ -18,6 +20,8 @@ export interface RunMenu {
   readonly startButton: HTMLButtonElement;
   readonly pauseButton: HTMLButtonElement;
   readonly resumeButton: HTMLButtonElement;
+  readonly restartButton: HTMLButtonElement;
+  readonly returnButton: HTMLButtonElement;
   readonly status: HTMLParagraphElement;
   readonly ready: Promise<void>;
 }
@@ -52,12 +56,32 @@ export function createRunMenu(
   resumeButton.textContent = "Resume Run";
   resumeButton.hidden = true;
 
+  const restartButton = container.ownerDocument.createElement("button");
+  restartButton.type = "button";
+  restartButton.className = "run-menu-control";
+  restartButton.textContent = "Restart Run";
+  restartButton.hidden = true;
+
+  const returnButton = container.ownerDocument.createElement("button");
+  returnButton.type = "button";
+  returnButton.className = "run-menu-control";
+  returnButton.textContent = "Return to Menu";
+  returnButton.hidden = true;
+
   const status = container.ownerDocument.createElement("p");
   status.className = "run-menu-status";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
 
-  menu.append(heading, startButton, pauseButton, resumeButton, status);
+  menu.append(
+    heading,
+    startButton,
+    pauseButton,
+    resumeButton,
+    restartButton,
+    returnButton,
+    status,
+  );
   container.append(menu);
 
   let phase: RunMenuPhase = "main-menu";
@@ -76,6 +100,8 @@ export function createRunMenu(
       startButton.hidden = true;
       pauseButton.hidden = false;
       resumeButton.hidden = true;
+      restartButton.hidden = false;
+      returnButton.hidden = false;
       status.textContent = "VR run active.";
     } else if (phase !== "starting") {
       setPhase("main-menu");
@@ -84,6 +110,8 @@ export function createRunMenu(
       startButton.hidden = !supported;
       pauseButton.hidden = true;
       resumeButton.hidden = true;
+      restartButton.hidden = true;
+      returnButton.hidden = true;
     }
   });
 
@@ -131,6 +159,18 @@ export function createRunMenu(
     status.textContent = "VR run resumed.";
   });
 
+  restartButton.addEventListener("click", () => {
+    options.onRestart?.();
+    pauseButton.hidden = false;
+    resumeButton.hidden = true;
+    status.textContent = "VR run restarted.";
+  });
+
+  returnButton.addEventListener("click", () => {
+    options.onReturn?.();
+    setPhase("main-menu");
+  });
+
   const ready = capabilities
     .checkImmersiveVrSupport()
     .then((result: WebXRCapabilityState) => {
@@ -154,6 +194,8 @@ export function createRunMenu(
     startButton,
     pauseButton,
     resumeButton,
+    restartButton,
+    returnButton,
     status,
     ready,
   };

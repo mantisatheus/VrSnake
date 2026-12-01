@@ -37,6 +37,8 @@ export interface XRSnakeGameplay {
   stop(): void;
   pause(): void;
   resume(): void;
+  restart(): void;
+  returnToMenu(): void;
   update(): void;
   selectDirection(direction: SnakeDirection): void;
   getState(): SnakeGameState;
@@ -154,6 +156,17 @@ export function createXRSnakeGameplay(
       previewRay.visible = gameLoop.getState().status === "playing";
       syncPreviewRay(gameLoop.getState().snake);
     },
+    restart() {
+      const freshState = createSnakeGameState(persistedBestScore, random);
+      gameLoop.restart(freshState);
+      syncGameState(freshState);
+      gameLoop.start();
+      previewRay.visible = true;
+    },
+    returnToMenu() {
+      gameLoop.stop();
+      previewRay.visible = false;
+    },
     update() {
       if (
         !previewRay.visible ||
@@ -201,6 +214,15 @@ function syncSnakeSegments(scene: Scene, state: SnakeState): void {
   const meshes = scene.children.filter(
     (child): child is Mesh => child.name === "VrSnake segment",
   );
+  for (const mesh of meshes.slice(state.segments.length)) {
+    scene.remove(mesh);
+    mesh.geometry.dispose();
+    if (Array.isArray(mesh.material)) {
+      mesh.material.forEach((material) => material.dispose());
+    } else {
+      mesh.material.dispose();
+    }
+  }
   for (const [index, position] of state.segments.entries()) {
     let mesh = meshes[index];
     if (!mesh) {

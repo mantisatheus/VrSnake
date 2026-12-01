@@ -44,11 +44,11 @@ Acceptance criteria:
 
 Approval: Approved.
 
-- [ ] Add a restart action that resets the snake, direction, target, and current score while preserving the best score.
-- [ ] Add a return-to-menu action that leaves the active run and does not leave a movement loop running.
-- [ ] End the XR gameplay lifecycle only when returning to menu or leaving XR; do not end XR merely to restart.
-- [ ] Expose restart and return actions in the menu and through supported controller actions.
-- [ ] Test restart, return, score preservation, and XR lifecycle behavior.
+- [x] Add a restart action that resets the snake, direction, target, and current score while preserving the best score.
+- [x] Add a return-to-menu action that leaves the active run and does not leave a movement loop running.
+- [x] End the XR gameplay lifecycle only when returning to menu or leaving XR; do not end XR merely to restart.
+- [x] Expose restart and return actions in the menu and through supported controller actions.
+- [x] Test restart, return, score preservation, and XR lifecycle behavior.
 
 Acceptance criteria:
 

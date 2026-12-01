@@ -128,6 +128,28 @@ describe("snake game loop", () => {
     vi.advanceTimersByTime(1);
     expect(loop.getState().snake.segments[0]).toEqual({ x: 2, y: 20, z: 0 });
   });
+
+  it("restarts with a fresh snake and zero score while preserving the best score", () => {
+    vi.useFakeTimers();
+    const state: SnakeGameState = {
+      snake: {
+        segments: [{ x: 7, y: 20, z: -3 }],
+        direction: "negativeZ",
+      },
+      target: { x: 100, y: 100, z: 100 },
+      score: 9,
+      bestScore: 12,
+      status: "game-over",
+    };
+    const loop = createSnakeGameLoop(state);
+    const fresh = createSnakeGameState(12, () => 0);
+
+    loop.restart(fresh);
+
+    expect(loop.getState()).toEqual(fresh);
+    expect(loop.getState().score).toBe(0);
+    expect(loop.getState().bestScore).toBe(12);
+  });
 });
 
 describe("snake game over", () => {
