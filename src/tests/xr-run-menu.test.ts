@@ -1,4 +1,4 @@
-import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
+import { BoxGeometry, Group, PerspectiveCamera, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createXRRunMenu } from "../xr-run-menu.ts";
 
@@ -14,6 +14,35 @@ afterEach(() => {
 });
 
 describe("createXRRunMenu", () => {
+  it("uses vertically arranged cube buttons and a controller laser", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      fillText: vi.fn(),
+      strokeRect: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+
+    const camera = new PerspectiveCamera();
+    const controller = new Group();
+    camera.add(controller);
+    const menu = createXRRunMenu(camera, [controller]);
+
+    const upper = camera.getObjectByName("VrSnake 3D start") as
+      | { geometry?: unknown; position: Vector3 }
+      | undefined;
+    const lower = camera.getObjectByName("VrSnake 3D return") as
+      | { geometry?: unknown; position: Vector3 }
+      | undefined;
+    const laser = controller.getObjectByName("VrSnake menu controller laser");
+
+    expect(menu.group).toBeDefined();
+    expect(upper?.geometry).toBeInstanceOf(BoxGeometry);
+    expect(lower?.geometry).toBeInstanceOf(BoxGeometry);
+    expect(upper!.position.y).toBeGreaterThan(lower!.position.y);
+    expect(laser).toBeDefined();
+    expect(laser?.visible).toBe(true);
+  });
+
   it("shows 3D action panels and activates the panel hit by a controller", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       clearRect: vi.fn(),
@@ -49,10 +78,7 @@ describe("createXRRunMenu", () => {
     expect(onStart).toHaveBeenCalledOnce();
 
     menu.setPhase("running");
-    controller.quaternion.setFromUnitVectors(
-      new Vector3(0, 0, -1),
-      new Vector3(-0.24, 0, -0.97),
-    );
+    controller.quaternion.identity();
     controller.updateMatrixWorld(true);
     dispatchSelect(controller);
     expect(onPause).toHaveBeenCalledOnce();

@@ -119,5 +119,44 @@ Acceptance criteria:
 4. M4-04: Add accessible status UI and comfort settings.
 5. M4-05: Integrate and verify the complete menu flow.
 6. M4-06: Add a controller-clickable 3D/HUD menu.
+7. M4-07: Build the 3D vertical main menu.
+8. M4-08: Add controller A and B run controls.
+
+## M4-07: Build the 3D vertical main menu
+
+Approval: Approved.
+
+- [x] Replace the planar main-menu panel with a 3D menu containing vertically arranged cube buttons.
+- [x] Show the main-menu cube buttons in the 3D scene rather than in a DOM overlay.
+- [x] Add a visible controller laser for pointing at main-menu cubes.
+- [x] Activate a main-menu cube with the existing WebXR `select` action.
+- [x] Keep the menu synchronized with main-menu, running, paused, and game-over states.
+- [x] Test cube geometry, vertical ordering, laser visibility, ray selection, and menu state synchronization.
+
+Acceptance Criteria:
+
+- The main menu uses 3D cubes arranged vertically.
+- A tracked controller displays a laser that clearly points toward menu cubes.
+- A controller `select` on a cube starts or activates the corresponding menu action.
+- Run-state changes hide inappropriate menu cubes and preserve the existing desktop fallback.
+- Focused tests cover cube layout and controller selection without headset hardware.
+
+## M4-08: Add controller A and B run controls
+
+Approval: Approved.
+
+- [ ] Map controller B to play/pause: B pauses a running game and resumes a paused game.
+- [ ] Map controller A to exit: A returns to the main menu and ends the active XR session.
+- [ ] Prevent duplicate pause, resume, or exit actions from repeated controller events.
+- [ ] Keep controller button mapping independent of DOM and rendering code.
+- [ ] Test button index detection, repeated input, pause/resume transitions, and exit behavior.
+
+Acceptance Criteria:
+
+- Pressing B once pauses a running game or resumes a paused game.
+- Pressing A once returns to the main menu and ends the active XR session.
+- Repeated/released button states do not trigger duplicate actions.
+- Run controls work from supported standard controller `gamepad` button states.
+- Focused tests cover normal transitions and repeated-button edge cases.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.
