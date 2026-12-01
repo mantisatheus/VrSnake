@@ -2,10 +2,12 @@ import { WebGLRenderer } from "three";
 import "./style.css";
 import { createTrackedControllers } from "./controller-visuals.ts";
 import { createSceneFoundation } from "./scene.ts";
-import { createRunMenu } from "./run-menu.ts";
+import { createVrEntryAction } from "./vr-entry-action.ts";
 import { createWebXRSessionService } from "./webxr-sessions.ts";
 import { createXRRenderingLifecycle } from "./xr-rendering.ts";
 import { createXRSnakeGameplay } from "./xr-snake-gameplay.ts";
+import { createXRRunMenu } from "./xr-run-menu.ts";
+import type { XRRunMenu } from "./xr-run-menu.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -25,10 +27,22 @@ if (app) {
     );
     const targetRays = [0, 1].map((index) => renderer.xr.getController(index));
     targetRays.forEach((targetRay) => foundation.scene.add(targetRay));
+    let xrMenu: XRRunMenu | undefined;
     const gameplay = createXRSnakeGameplay(
       foundation.scene,
       foundation.camera,
       targetRays,
+      {
+        onStateChange: (state) => {
+          xrMenu?.setPhase(
+            state.status === "game-over"
+              ? "game-over"
+              : state.status === "paused"
+                ? "paused"
+                : "running",
+          );
+        },
+      },
     );
 
     const resize = () => {
@@ -55,7 +69,7 @@ if (app) {
         gameplay,
       ),
     );
-    void createRunMenu(app, undefined, sessions, {
+    xrMenu = createXRRunMenu(foundation.camera, targetRays, {
       onPause: () => gameplay.pause(),
       onResume: () => gameplay.resume(),
       onRestart: () => gameplay.restart(),
@@ -63,6 +77,11 @@ if (app) {
         gameplay.returnToMenu();
         void sessions.leaveImmersiveVr();
       },
+      onStart: () => {
+        void sessions.enterImmersiveVr();
+      },
+      sessions,
     });
+    createVrEntryAction(app, undefined, sessions);
   }
 }

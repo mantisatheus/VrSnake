@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03 and M4-05 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05, and M4-06 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -92,6 +92,25 @@ Acceptance criteria:
 - Status UI and game controls remain synchronized with the run state.
 - Focused smoke tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
+## M4-06: Add a controller-clickable 3D/HUD menu
+
+Approval: Approved.
+
+- [x] Move the main menu and run controls from the DOM overlay into a 3D HUD attached to the XR camera.
+- [x] Render start, pause, resume, restart, and return actions as visible 3D HUD panels.
+- [x] Let either tracked controller aim and select an action using WebXR `select` events.
+- [x] Keep the 3D HUD synchronized with menu phase, session state, pause state, and game-over state.
+- [x] Preserve keyboard/desktop fallback for starting XR where controller input is unavailable.
+- [x] Test HUD visibility, controller ray hits, action callbacks, and session-state synchronization.
+
+Acceptance criteria:
+
+- The menu is rendered in the 3D scene/HUD rather than as a DOM overlay.
+- A controller ray that intersects an action panel activates it on `select`.
+- Start, pause, resume, restart, and return actions update their corresponding run state.
+- The HUD remains attached to the player view and hidden appropriately outside an active menu state.
+- Focused automated tests cover controller selection and menu synchronization.
+
 ## Suggested execution order
 
 1. M4-01: Add the main menu and start a run.
@@ -99,5 +118,6 @@ Acceptance criteria:
 3. M4-03: Restart and return to the main menu.
 4. M4-04: Add accessible status UI and comfort settings.
 5. M4-05: Integrate and verify the complete menu flow.
+6. M4-06: Add a controller-clickable 3D/HUD menu.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

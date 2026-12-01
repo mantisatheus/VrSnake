@@ -47,6 +47,7 @@ export interface XRSnakeGameplay {
 export interface XRSnakeGameplayOptions {
   readonly random?: () => number;
   readonly bestScoreStorage?: BestScoreStoragePort;
+  readonly onStateChange?: (state: SnakeGameState) => void;
 }
 
 export function createXRSnakeGameplay(
@@ -56,6 +57,7 @@ export function createXRSnakeGameplay(
   options: XRSnakeGameplayOptions = {},
 ): XRSnakeGameplay {
   const random = options.random ?? Math.random;
+  const onStateChange = options.onStateChange;
   const storage = options.bestScoreStorage ?? window.localStorage;
   const bestScoreStore = createBestScoreStore(storage);
   let persistedBestScore = bestScoreStore.load();
@@ -101,6 +103,7 @@ export function createXRSnakeGameplay(
     syncSnakeSegments(scene, state.snake);
     presentation.sync(state);
     syncPreviewRay(state.snake);
+    onStateChange?.(state);
     if (state.bestScore > persistedBestScore) {
       bestScoreStore.save(state.bestScore);
       persistedBestScore = state.bestScore;
