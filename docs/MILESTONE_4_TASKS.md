@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05, and M4-06 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05, M4-06, M4-07, and M4-08 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -145,11 +145,11 @@ Acceptance Criteria:
 
 Approval: Approved.
 
-- [ ] Map controller B to play/pause: B pauses a running game and resumes a paused game.
-- [ ] Map controller A to exit: A returns to the main menu and ends the active XR session.
-- [ ] Prevent duplicate pause, resume, or exit actions from repeated controller events.
-- [ ] Keep controller button mapping independent of DOM and rendering code.
-- [ ] Test button index detection, repeated input, pause/resume transitions, and exit behavior.
+- [x] Map controller B to play/pause: B pauses a running game and resumes a paused game.
+- [x] Map controller A to exit: A returns to the main menu and ends the active XR session.
+- [x] Prevent duplicate pause, resume, or exit actions from repeated controller events.
+- [x] Keep controller button mapping independent of DOM and rendering code.
+- [x] Test button index detection, repeated input, pause/resume transitions, and exit behavior.
 
 Acceptance Criteria:
 

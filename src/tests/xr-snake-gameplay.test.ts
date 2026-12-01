@@ -1,9 +1,16 @@
 import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSceneFoundation } from "../scene.ts";
-import { createXRSnakeGameplay } from "../xr-snake-gameplay.ts";
+import {
+  createXRSnakeGameplay,
+  type XRSnakeGameplayOptions,
+} from "../xr-snake-gameplay.ts";
 
-function createGameplay(scene: Scene, controllers: Group[]) {
+function createGameplay(
+  scene: Scene,
+  controllers: Group[],
+  options: XRSnakeGameplayOptions = {},
+) {
   const camera = new PerspectiveCamera();
   scene.add(camera);
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
@@ -16,6 +23,7 @@ function createGameplay(scene: Scene, controllers: Group[]) {
       getItem: () => null,
       setItem: vi.fn(),
     },
+    ...options,
   });
 }
 
@@ -58,6 +66,52 @@ describe("XR snake gameplay", () => {
       y: 20,
       z: 0,
     });
+  });
+
+  it("uses controller B to pause or resume and A to exit", () => {
+    vi.useFakeTimers();
+    const source = {
+      gamepad: {
+        buttons: [
+          { pressed: false },
+          { pressed: false },
+          { pressed: false },
+          { pressed: false },
+          { pressed: false },
+          { pressed: false },
+        ],
+      },
+    } as unknown as XRInputSource;
+    const session = Object.assign(new EventTarget(), {
+      inputSources: [source],
+    }) as unknown as XRSession;
+    const onExit = vi.fn();
+    const gameplay = createGameplay(new Scene(), [], { onExit });
+
+    gameplay.start(session);
+    gameplay.update();
+    (source.gamepad!.buttons[5] as unknown as { pressed: boolean }).pressed =
+      true;
+    gameplay.update();
+    expect(gameplay.getState().status).toBe("paused");
+
+    gameplay.update();
+    expect(gameplay.getState().status).toBe("paused");
+
+    (source.gamepad!.buttons[5] as unknown as { pressed: boolean }).pressed =
+      false;
+    gameplay.update();
+    (source.gamepad!.buttons[5] as unknown as { pressed: boolean }).pressed =
+      true;
+    gameplay.update();
+    expect(gameplay.getState().status).toBe("playing");
+
+    (source.gamepad!.buttons[5] as unknown as { pressed: boolean }).pressed =
+      false;
+    (source.gamepad!.buttons[4] as unknown as { pressed: boolean }).pressed =
+      true;
+    gameplay.update();
+    expect(onExit).toHaveBeenCalledOnce();
   });
 
   it("moves along a selected direction on the next tick", () => {

@@ -4,6 +4,7 @@ import { createTrackedControllers } from "./controller-visuals.ts";
 import { createSceneFoundation } from "./scene.ts";
 import { createVrEntryAction } from "./vr-entry-action.ts";
 import { createWebXRSessionService } from "./webxr-sessions.ts";
+import type { WebXRSessionService } from "./webxr-sessions.ts";
 import { createXRRenderingLifecycle } from "./xr-rendering.ts";
 import { createXRSnakeGameplay } from "./xr-snake-gameplay.ts";
 import { createXRRunMenu } from "./xr-run-menu.ts";
@@ -28,6 +29,7 @@ if (app) {
     const targetRays = [0, 1].map((index) => renderer.xr.getController(index));
     targetRays.forEach((targetRay) => foundation.scene.add(targetRay));
     let xrMenu: XRRunMenu | undefined;
+    let sessions: WebXRSessionService;
     const gameplay = createXRSnakeGameplay(
       foundation.scene,
       foundation.camera,
@@ -41,6 +43,11 @@ if (app) {
                 ? "paused"
                 : "running",
           );
+        },
+        onExit: () => {
+          gameplay.returnToMenu();
+          xrMenu?.setPhase("main-menu");
+          void sessions.leaveImmersiveVr();
         },
       },
     );
@@ -59,7 +66,7 @@ if (app) {
 
     window.addEventListener("resize", resize);
     resize();
-    const sessions = createWebXRSessionService(
+    sessions = createWebXRSessionService(
       undefined,
       createXRRenderingLifecycle(
         renderer,

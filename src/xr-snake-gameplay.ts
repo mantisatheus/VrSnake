@@ -29,6 +29,7 @@ import {
   type SnakeGameState,
 } from "./snake-game.ts";
 import { createSnakeSegment, syncSnakeOutline } from "./scene.ts";
+import { createControllerRunControls } from "./controller-run-controls.ts";
 
 export const DIRECTION_PREVIEW_LENGTH_METERS = 1;
 
@@ -48,6 +49,7 @@ export interface XRSnakeGameplayOptions {
   readonly random?: () => number;
   readonly bestScoreStorage?: BestScoreStoragePort;
   readonly onStateChange?: (state: SnakeGameState) => void;
+  readonly onExit?: () => void;
 }
 
 export function createXRSnakeGameplay(
@@ -58,6 +60,7 @@ export function createXRSnakeGameplay(
 ): XRSnakeGameplay {
   const random = options.random ?? Math.random;
   const onStateChange = options.onStateChange;
+  let activeSession: XRSession | undefined;
   const storage = options.bestScoreStorage ?? window.localStorage;
   const bestScoreStore = createBestScoreStore(storage);
   let persistedBestScore = bestScoreStore.load();
@@ -118,11 +121,31 @@ export function createXRSnakeGameplay(
     random,
     syncGameState,
   );
+  const runControls = createControllerRunControls({
+    onB: () => {
+      if (gameLoop.getState().status === "paused") {
+        gameLoop.resume();
+        syncGameState(gameLoop.getState());
+        previewRay.visible = true;
+      } else if (gameLoop.getState().status === "playing") {
+        gameLoop.pause();
+        syncGameState(gameLoop.getState());
+        previewRay.visible = false;
+      }
+    },
+    onA: () => {
+      gameLoop.stop();
+      previewRay.visible = false;
+      options.onExit?.();
+    },
+  });
   presentation.sync(initialState);
   syncSnakeSegments(scene, initialState.snake);
 
   return {
-    start(_session) {
+    start(session) {
+      activeSession = session;
+      runControls.reset();
       if (disposeSelect) {
         disposeSelect();
       }
@@ -143,6 +166,8 @@ export function createXRSnakeGameplay(
       gameLoop.start();
     },
     stop() {
+      activeSession = undefined;
+      runControls.reset();
       gameLoop.stop();
       previewRay.visible = false;
       if (disposeSelect) {
@@ -171,6 +196,12 @@ export function createXRSnakeGameplay(
       previewRay.visible = false;
     },
     update() {
+      if (activeSession) {
+        const inputSources = activeSession.inputSources
+          ? [...activeSession.inputSources]
+          : [];
+        runControls.update(inputSources);
+      }
       if (
         !previewRay.visible ||
         controllers.length === 0 ||
