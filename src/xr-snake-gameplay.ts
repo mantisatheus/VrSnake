@@ -117,6 +117,18 @@ export function createXRSnakeGameplay(
     }
   };
 
+  const setGameplayVisible = (visible: boolean) => {
+    presentation.setVisible(visible);
+    for (const child of scene.children) {
+      if (
+        child.name === "VrSnake segment" ||
+        child.name === "VrSnake outline"
+      ) {
+        child.visible = visible;
+      }
+    }
+  };
+
   const gameLoop = createSnakeGameLoop(
     initialState,
     random,
@@ -126,6 +138,7 @@ export function createXRSnakeGameplay(
     const freshState = createSnakeGameState(persistedBestScore, random);
     gameLoop.restart(freshState);
     syncGameState(freshState);
+    setGameplayVisible(true);
     gameLoop.start();
     previewRay.visible = true;
   };
@@ -149,6 +162,7 @@ export function createXRSnakeGameplay(
   });
   presentation.sync(initialState);
   syncSnakeSegments(scene, initialState.snake);
+  setGameplayVisible(!waitForMenuStart);
 
   return {
     start(session) {
@@ -180,24 +194,23 @@ export function createXRSnakeGameplay(
       syncPreviewRay(gameLoop.getState().snake);
       if (waitForMenuStart) {
         gameLoop.stop();
+        setGameplayVisible(false);
         previewRay.visible = false;
       } else {
+        setGameplayVisible(true);
         gameLoop.start();
       }
     },
     beginRun() {
-      if (gameLoop.getState().status !== "playing") {
-        return;
-      }
-      gameLoop.stop();
-      gameLoop.start();
-      previewRay.visible = true;
-      syncPreviewRay(gameLoop.getState().snake);
+      restartRun();
     },
     stop() {
       activeSession = undefined;
       runControls.reset();
       gameLoop.stop();
+      if (waitForMenuStart) {
+        setGameplayVisible(false);
+      }
       previewRay.visible = false;
       if (disposeSelect) {
         disposeSelect();
@@ -218,6 +231,7 @@ export function createXRSnakeGameplay(
     },
     returnToMenu() {
       gameLoop.stop();
+      setGameplayVisible(false);
       previewRay.visible = false;
     },
     update() {

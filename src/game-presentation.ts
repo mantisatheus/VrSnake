@@ -22,6 +22,7 @@ import type { SnakeGameState } from "./snake-game.ts";
 
 export interface GamePresentation {
   sync(state: SnakeGameState): void;
+  setVisible(visible: boolean): void;
   selectRetry(controller: Object3D): boolean;
   dispose(): void;
 }
@@ -195,6 +196,15 @@ export function createGamePresentation(
         showGameOverPanel(state);
       } else if (state.status !== "game-over") {
         disposeGameOverPanel();
+      }
+    },
+    setVisible(visible) {
+      target.visible = visible;
+      if (scoreText) {
+        scoreText.visible = visible;
+      }
+      if (gameOverPanel) {
+        gameOverPanel.visible = visible;
       }
     },
     selectRetry(controller) {

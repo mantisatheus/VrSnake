@@ -37,6 +37,12 @@ describe("XR snake gameplay", () => {
     vi.useFakeTimers();
     const scene = new Scene();
     const gameplay = createGameplay(scene, [], { waitForMenuStart: true });
+    const segment = scene.getObjectByName("VrSnake segment");
+    const outline = scene.getObjectByName("VrSnake outline");
+    const target = scene.getObjectByName("VrSnake target");
+    expect(segment?.visible).toBe(false);
+    expect(outline?.visible).toBe(false);
+    expect(target?.visible).toBe(false);
 
     gameplay.start(new EventTarget() as unknown as XRSession);
     vi.advanceTimersByTime(2_000);
@@ -47,6 +53,9 @@ describe("XR snake gameplay", () => {
     });
 
     gameplay.beginRun();
+    expect(segment?.visible).toBe(true);
+    expect(outline?.visible).toBe(true);
+    expect(target?.visible).toBe(true);
     vi.advanceTimersByTime(499);
     expect(gameplay.getState().snake.segments[0]).toEqual({
       x: 0,
@@ -59,6 +68,42 @@ describe("XR snake gameplay", () => {
       y: 20,
       z: 0,
     });
+  });
+
+  it("starts a fresh run after returning to Play from game over", () => {
+    vi.useFakeTimers();
+    const scene = new Scene();
+    const gameplay = createGameplay(scene, [], {
+      random: () => 0,
+      waitForMenuStart: true,
+    });
+
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.beginRun();
+    gameplay.selectDirection("negativeY");
+    vi.advanceTimersByTime(10_500);
+    expect(gameplay.getState().status).toBe("game-over");
+
+    gameplay.returnToMenu();
+    expect(scene.getObjectByName("VrSnake segment")?.visible).toBe(false);
+    expect(scene.getObjectByName("VrSnake target")?.visible).toBe(false);
+
+    gameplay.beginRun();
+    expect(gameplay.getState()).toMatchObject({
+      status: "playing",
+      score: 0,
+      snake: {
+        segments: [{ x: 0, y: 20, z: 0 }],
+        direction: "positiveX",
+      },
+    });
+    vi.advanceTimersByTime(500);
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 1,
+      y: 20,
+      z: 0,
+    });
+    gameplay.stop();
   });
 
   it("starts and stops movement without resetting state", () => {

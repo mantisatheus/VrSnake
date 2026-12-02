@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../../package.json";
 import { CubeText } from "../cube-text.ts";
 import { createXRRunMenu } from "../xr-run-menu.ts";
+import { createXRSnakeGameplay } from "../xr-snake-gameplay.ts";
 
 function dispatchSelect(controller: Group): void {
   const eventTarget = controller as unknown as {
@@ -173,6 +174,49 @@ describe("createXRRunMenu", () => {
     expect(onStart).toHaveBeenCalledOnce();
     expect(onQuit).not.toHaveBeenCalled();
     menu.dispose();
+  });
+
+  it("starts the gameplay loop when Play is selected", () => {
+    vi.useFakeTimers();
+    const scene = new Scene();
+    const controller = new Group();
+    scene.add(controller);
+    const gameplay = createXRSnakeGameplay(scene, [controller], {
+      bestScoreStorage: { getItem: () => null, setItem: vi.fn() },
+      random: () => 0,
+      waitForMenuStart: true,
+    });
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    const onStart = vi.fn(() => gameplay.beginRun());
+    const menu = createXRRunMenu(scene, [controller], { onStart });
+    menu.setPhase("main-menu");
+    const playHitArea = scene.getObjectByName("VrSnake main menu play action");
+    if (!playHitArea) {
+      throw new Error("Play hit area is missing.");
+    }
+
+    expect(scene.getObjectByName("VrSnake segment")?.visible).toBe(false);
+    expect(scene.getObjectByName("VrSnake target")?.visible).toBe(false);
+    const playPosition = playHitArea.getWorldPosition(new Vector3());
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      playPosition.clone().sub(controller.position).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+    dispatchSelect(controller);
+
+    expect(onStart).toHaveBeenCalledOnce();
+    expect(scene.getObjectByName("VrSnake segment")?.visible).toBe(true);
+    expect(scene.getObjectByName("VrSnake target")?.visible).toBe(true);
+    vi.advanceTimersByTime(500);
+    expect(gameplay.getState().snake.segments[0]).toEqual({
+      x: 1,
+      y: 20,
+      z: 0,
+    });
+
+    menu.dispose();
+    gameplay.stop();
   });
 
   it("disposes its panels and controller listeners", () => {

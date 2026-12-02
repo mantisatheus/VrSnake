@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05 through M4-11 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05 through M4-12 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -213,6 +213,22 @@ Acceptance Criteria:
 - The displayed version always matches `package.json`.
 - Selecting either action calls `CubeText.explode()` for every menu label.
 - Play starts the run; Quit returns to the browser by leaving the XR session.
+- Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
+
+## M4-12: Fix Play start and hide gameplay in the menu
+
+Approval: Approved.
+
+- [x] Keep the snake, its outline, the target, and target outline hidden while waiting at the main menu.
+- [x] Reveal gameplay visuals and start exactly one fresh movement loop when Play is selected.
+- [x] Restart from a clean initial state when Play is selected after returning from game over.
+- [x] Test controller Play selection, menu visibility, fresh-run behavior, and movement.
+
+Acceptance Criteria:
+
+- The main-menu phase shows no snake or targets.
+- Selecting Play starts a fresh run and reveals gameplay objects.
+- A run advances after its first movement interval without duplicate loops.
 - Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.
