@@ -125,7 +125,7 @@ export function createXRRunMenu(
       cube.visible = visibleNames.has(name);
     }
     lasers.forEach((laser) => {
-      laser.visible = phase === "main-menu";
+      laser.visible = phase === "main-menu" || phase === "game-over";
     });
   };
 

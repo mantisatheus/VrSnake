@@ -47,6 +47,11 @@ describe("createXRRunMenu", () => {
     expect(laser).toBeDefined();
     expect(laser?.visible).toBe(true);
 
+    menu.setPhase("game-over");
+    expect(laser?.visible).toBe(true);
+    menu.setPhase("running");
+    expect(laser?.visible).toBe(false);
+
     const worldPosition = menu.group.getWorldPosition(new Vector3());
     camera.position.set(3, 4, 5);
     camera.rotation.set(0.4, 0.2, 0.1);
