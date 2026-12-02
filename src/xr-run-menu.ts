@@ -58,6 +58,7 @@ export function createXRRunMenu(
       y: 0.56,
       size: 0.035,
       spacing: 0.005,
+      letterSpacing: 0.018,
       color: 0xff0000,
     },
     {
@@ -66,6 +67,7 @@ export function createXRRunMenu(
       y: 0.08,
       size: 0.022,
       spacing: 0.004,
+      letterSpacing: 0.012,
       color: 0xffa500,
     },
     {
@@ -74,6 +76,7 @@ export function createXRRunMenu(
       y: -0.18,
       size: 0.022,
       spacing: 0.004,
+      letterSpacing: 0.012,
       color: 0xffa500,
     },
     {
@@ -82,6 +85,7 @@ export function createXRRunMenu(
       y: -0.5,
       size: 0.012,
       spacing: 0.002,
+      letterSpacing: 0.006,
       color: 0xffffff,
     },
   ];
@@ -90,6 +94,7 @@ export function createXRRunMenu(
     const text = new CubeText(definition.text, scene, {
       cubeSize: definition.size,
       spacing: definition.spacing,
+      letterSpacing: definition.letterSpacing,
       color: definition.color,
       position: { x: 0, y: definition.y, z: 0 },
     });

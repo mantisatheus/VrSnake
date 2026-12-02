@@ -108,6 +108,27 @@ describe("snake scene objects", () => {
     expect(text.children.length).toBeGreaterThan(0);
   });
 
+  it("adds the requested letter spacing between characters", () => {
+    const options = {
+      cubeSize: 0.08,
+      spacing: 0.01,
+    };
+    const compactText = new CubeText("AB", new Scene(), options);
+    const spacedText = new CubeText("AB", new Scene(), {
+      ...options,
+      letterSpacing: 0.08,
+    });
+    const getWidth = (text: CubeText) => {
+      const pixels = text.children.filter(
+        (child): child is Mesh => child instanceof Mesh,
+      );
+      const xPositions = pixels.map((pixel) => pixel.position.x);
+      return Math.max(...xPositions) - Math.min(...xPositions);
+    };
+
+    expect(getWidth(spacedText)).toBeGreaterThan(getWidth(compactText));
+  });
+
   it("creates a horizontal floor plane at world floor level", () => {
     const floor = createFloorPlane();
 

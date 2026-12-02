@@ -12,6 +12,7 @@ import { createToonMaterial } from "./scene.ts";
 export interface CubeTextOptions {
   readonly cubeSize?: number;
   readonly spacing?: number;
+  readonly letterSpacing?: number;
   readonly color?: ColorRepresentation;
   readonly position?: { readonly x: number; readonly y: number; readonly z: number };
 }
@@ -69,13 +70,14 @@ export class CubeText extends Group {
     super();
     const cubeSize = options.cubeSize ?? 0.05;
     const spacing = options.spacing ?? 0.01;
+    const letterSpacing = options.letterSpacing ?? 0;
     const characterWidth = 5 * (cubeSize + spacing) - spacing;
-    const characterStep = characterWidth + spacing;
+    const characterStep = characterWidth + spacing + letterSpacing;
     const normalizedText = text.toUpperCase();
     this.text = normalizedText;
     const textWidth =
       normalizedText.length * characterWidth +
-      (normalizedText.length - 1) * spacing;
+      (normalizedText.length - 1) * (spacing + letterSpacing);
     this.name = "VrSnake cube text";
     this.position.set(
       options.position?.x ?? 0,
