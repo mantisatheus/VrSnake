@@ -34,7 +34,6 @@ describe("M4 mocked XR menu flow", () => {
 
     const gameplay = createXRSnakeGameplay(
       foundation.scene,
-      foundation.camera,
       [new Group()],
       {
         random: () => 0,

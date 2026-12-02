@@ -59,20 +59,20 @@ Acceptance criteria:
 - Collision and game-over rules remain independent of rendering and WebXR.
 - Self-collision and stopped-loop behavior have focused tests.
 
-## M3-04: Render targets, score, and game over
+## M3-04: Render the target
 
 Approval: Approved.
 
 - [x] Render the target at its grid position in the immersive scene.
 - [x] Keep the displayed target synchronized with target placement and collection.
-- [x] Display the current score and best score.
-- [x] Show a clear game-over state when the run ends.
+- [x] Keep score, best score, and game-over status in game state without an in-game HUD.
 - [x] Test scene synchronization without requiring a browser GPU.
 
 Acceptance criteria:
 
 - The visible target matches the game-state target position.
-- Score displays update after collection and game over is clearly communicated.
+- Score and best score remain available in game state; no in-game HUD is rendered.
+- Game-over is represented by game state and stops movement.
 - Rendering changes do not introduce arena walls or boundaries.
 - Presentation behavior has focused automated tests.
 

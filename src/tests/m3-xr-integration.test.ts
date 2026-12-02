@@ -10,23 +10,14 @@ afterEach(() => {
 });
 
 describe("M3 mocked XR gameplay", () => {
-  it("collects targets, persists score, and stops on a visible game over", async () => {
+  it("collects targets, persists score, and stops on game over", async () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
-    const canvasContext = {
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      fillText: vi.fn(),
-    };
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-      canvasContext as unknown as CanvasRenderingContext2D,
-    );
     const values = [21.5 / 26, 14.5 / 25, 11.5 / 24, 0];
     const storage = new Map<string, string>([["vrsnake.bestScore", "2"]]);
     const controllers = [new Group()];
     const gameplay = createXRSnakeGameplay(
       foundation.scene,
-      foundation.camera,
       controllers,
       {
         random: () => values.shift() ?? 0,
@@ -87,12 +78,7 @@ describe("M3 mocked XR gameplay", () => {
     expect(foundation.scene.getObjectByName("VrSnake target")).toBeDefined();
     expect(
       foundation.camera.getObjectByName("VrSnake game HUD"),
-    ).toBeDefined();
-    expect(canvasContext.fillText).toHaveBeenLastCalledWith(
-      "GAME OVER",
-      512,
-      190,
-    );
+    ).toBeUndefined();
     expect(vi.getTimerCount()).toBe(0);
     expect(renderer.render).toHaveBeenCalledWith(
       foundation.scene,

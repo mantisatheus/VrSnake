@@ -3,7 +3,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   Vector3,
-  type Camera,
   type Object3D,
   type Scene,
 } from "three";
@@ -56,7 +55,6 @@ export interface XRSnakeGameplayOptions {
 
 export function createXRSnakeGameplay(
   scene: Scene,
-  camera: Camera,
   controllers: readonly Object3D[],
   options: XRSnakeGameplayOptions = {},
 ): XRSnakeGameplay {
@@ -68,7 +66,7 @@ export function createXRSnakeGameplay(
   const bestScoreStore = createBestScoreStore(storage);
   let persistedBestScore = bestScoreStore.load();
   const initialState = createSnakeGameState(persistedBestScore, random);
-  const presentation = createGamePresentation(scene, camera);
+  const presentation = createGamePresentation(scene);
   let disposeSelect: (() => void) | undefined;
   let previewDirection = initialState.snake.direction;
   let activeControllerIndex = 0;

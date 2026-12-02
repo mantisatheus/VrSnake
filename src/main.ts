@@ -32,7 +32,6 @@ if (app) {
     let sessions: WebXRSessionService;
     const gameplay = createXRSnakeGameplay(
       foundation.scene,
-      foundation.camera,
       targetRays,
       {
         waitForMenuStart: true,

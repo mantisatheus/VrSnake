@@ -1,4 +1,4 @@
-import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
+import { Group, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSceneFoundation } from "../scene.ts";
 import {
@@ -11,14 +11,7 @@ function createGameplay(
   controllers: Group[],
   options: XRSnakeGameplayOptions = {},
 ) {
-  const camera = new PerspectiveCamera();
-  scene.add(camera);
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-    clearRect: vi.fn(),
-    fillRect: vi.fn(),
-    fillText: vi.fn(),
-  } as unknown as CanvasRenderingContext2D);
-  return createXRSnakeGameplay(scene, camera, controllers, {
+  return createXRSnakeGameplay(scene, controllers, {
     bestScoreStorage: {
       getItem: () => null,
       setItem: vi.fn(),

@@ -154,7 +154,7 @@ Tasks:
 - [ ] Grow the snake and increase the score when its head reaches a target.
 - [ ] Track the best score across completed runs.
 - [ ] Detect self-collision and transition gameplay to game over.
-- [ ] Display the current score and game-over state in immersive gameplay.
+- [ ] Keep score and game-over state in game logic without an in-game HUD.
 - [ ] Test target placement, collection, growth, scoring, collision, and game-over behavior.
 
 Acceptance criteria:
@@ -163,7 +163,7 @@ Acceptance criteria:
 - Targets are never placed below the tracked floor (world Y=0).
 - Collecting a target grows the snake and increments the score once.
 - A new best score is recorded when a run exceeds the previous best.
-- Self-collision or moving below the floor stops movement and enters a visible game-over state.
+- Self-collision or moving below the floor stops movement and enters the game-over state.
 - Core rules remain independent of rendering and WebXR APIs.
 - Focused tests cover normal play and collision edge cases.
 
