@@ -17,12 +17,12 @@ import { describe, expect, it } from "vitest";
 import { GRID_CELL_SIZE_METERS } from "../game-state.ts";
 import {
   createCube,
-  createCubeText,
   createFloorPlane,
   createSceneFoundation,
   createSnakeOutline,
   createSnakeSegment,
 } from "../scene.ts";
+import { createCubeText } from "../cube-text.ts";
 
 describe("createSceneFoundation", () => {
   it("uses a gray scene background", () => {
