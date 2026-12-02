@@ -6,6 +6,7 @@ import {
   LineSegments,
   Mesh,
   PerspectiveCamera,
+  Vector3,
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
@@ -44,8 +45,10 @@ export function createGamePresentation(
   let previousScore: number | undefined;
   let scoreText: Group | undefined;
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
+  let scoreTextExplosion: ReturnType<typeof setInterval> | undefined;
+  let scoreTextExplodeElapsed = 0;
 
-  const removeScoreText = () => {
+  const disposeScoreText = () => {
     if (!scoreText) {
       return;
     }
@@ -63,6 +66,47 @@ export function createGamePresentation(
     scoreText = undefined;
   };
 
+  const explodeScoreText = () => {
+    if (!scoreText) {
+      return;
+    }
+
+    const velocities = [...scoreText.children]
+      .filter((child): child is Mesh => child instanceof Mesh)
+      .map((cube) => {
+        const radial = new Vector3(cube.position.x, cube.position.y, 0);
+        if (radial.lengthSq() === 0) {
+          radial.set(
+            Math.random() - 0.5,
+            Math.random() - 0.5,
+            0,
+          );
+        }
+        radial.normalize();
+        radial.z = 0.35;
+        radial.normalize();
+        return radial.multiplyScalar(Math.random() * 0.5);
+      });
+
+    const cubes = [...scoreText.children].filter(
+      (child): child is Mesh => child instanceof Mesh,
+    );
+    scoreTextExplodeElapsed = 0;
+    scoreTextExplosion = setInterval(() => {
+      scoreTextExplodeElapsed += 16;
+      for (const [index, cube] of cubes.entries()) {
+        cube.position.addScaledVector(velocities[index], 0.016);
+      }
+      if (scoreTextExplodeElapsed >= 500) {
+        if (scoreTextExplosion) {
+          clearInterval(scoreTextExplosion);
+          scoreTextExplosion = undefined;
+        }
+        disposeScoreText();
+      }
+    }, 16);
+  };
+
   const showScoreText = (score: number) => {
     const camera = scene.children.find(
       (child): child is PerspectiveCamera =>
@@ -75,7 +119,11 @@ export function createGamePresentation(
     if (scoreTextTimeout) {
       clearTimeout(scoreTextTimeout);
     }
-    removeScoreText();
+    if (scoreTextExplosion) {
+      clearInterval(scoreTextExplosion);
+      scoreTextExplosion = undefined;
+    }
+    disposeScoreText();
     scoreText = createCubeText(String(score), scene, {
       cubeSize: 0.03,
       spacing: 0.008,
@@ -85,8 +133,8 @@ export function createGamePresentation(
     camera.add(scoreText);
     scoreText.position.set(0, 0, -1);
     scoreTextTimeout = setTimeout(() => {
-      removeScoreText();
       scoreTextTimeout = undefined;
+      explodeScoreText();
     }, 1000);
   };
 
@@ -104,7 +152,11 @@ export function createGamePresentation(
       if (scoreTextTimeout) {
         clearTimeout(scoreTextTimeout);
       }
-      removeScoreText();
+      if (scoreTextExplosion) {
+        clearInterval(scoreTextExplosion);
+        scoreTextExplosion = undefined;
+      }
+      disposeScoreText();
       scene.remove(target);
       target.geometry.dispose();
       target.material.dispose();

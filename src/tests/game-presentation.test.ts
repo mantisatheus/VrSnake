@@ -18,8 +18,9 @@ afterEach(() => {
 });
 
 describe("game presentation", () => {
-  it("shows the current score in front of the camera for one second after a target is eaten", () => {
+  it("shows the score for one second, then explodes its cubes outward", () => {
     vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
     const scene = new Scene();
     const camera = new PerspectiveCamera();
     scene.add(camera);
@@ -43,6 +44,19 @@ describe("game presentation", () => {
     expect(camera.getObjectByName("VrSnake cube text")).toBe(scoreText);
 
     vi.advanceTimersByTime(1);
+    expect(camera.getObjectByName("VrSnake cube text")).toBe(scoreText);
+    const cube = scoreText?.children[0];
+    const startingPosition = cube instanceof Mesh
+      ? cube.position.clone()
+      : undefined;
+
+    vi.advanceTimersByTime(100);
+    expect(startingPosition).toBeDefined();
+    if (cube instanceof Mesh && startingPosition) {
+      expect(cube.position.distanceTo(startingPosition)).toBeGreaterThan(0);
+    }
+
+    vi.advanceTimersByTime(420);
     expect(camera.getObjectByName("VrSnake cube text")).toBeUndefined();
   });
 

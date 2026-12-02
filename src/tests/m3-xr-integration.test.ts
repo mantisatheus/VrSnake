@@ -79,7 +79,7 @@ describe("M3 mocked XR gameplay", () => {
     expect(
       foundation.camera.getObjectByName("VrSnake game HUD"),
     ).toBeUndefined();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1500);
     expect(vi.getTimerCount()).toBe(0);
     expect(renderer.render).toHaveBeenCalledWith(
       foundation.scene,
