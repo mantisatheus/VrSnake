@@ -1,7 +1,8 @@
-import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
+import { Group, Object3D, PerspectiveCamera, Scene, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../../package.json";
 import { CubeText } from "../cube-text.ts";
+import { MenuButton } from "../menu-button.ts";
 import { createXRRunMenu } from "../xr-run-menu.ts";
 import { createXRSnakeGameplay } from "../xr-snake-gameplay.ts";
 
@@ -10,6 +11,16 @@ function dispatchSelect(controller: Group): void {
     dispatchEvent(event: { type: string }): void;
   };
   eventTarget.dispatchEvent({ type: "select" });
+}
+
+function getCubeTextChildren(group: Object3D): CubeText[] {
+  const labels: CubeText[] = [];
+  group.traverse((child) => {
+    if (child instanceof CubeText) {
+      labels.push(child);
+    }
+  });
+  return labels;
 }
 
 afterEach(() => {
@@ -44,6 +55,8 @@ describe("createXRRunMenu", () => {
     expect(version).toBeInstanceOf(CubeText);
     expect(playHitArea).toBeDefined();
     expect(quitHitArea).toBeDefined();
+    expect(play?.parent).toBeInstanceOf(MenuButton);
+    expect(quit?.parent).toBeInstanceOf(MenuButton);
     if (
       !(title instanceof CubeText) ||
       !(play instanceof CubeText) ||
@@ -83,9 +96,7 @@ describe("createXRRunMenu", () => {
     const onStart = vi.fn();
     const menu = createXRRunMenu(scene, [controller], { onStart });
     menu.setPhase("main-menu");
-    const labels = menu.group.children.filter(
-      (child): child is CubeText => child instanceof CubeText,
-    );
+    const labels = getCubeTextChildren(menu.group);
     const explode = labels.map((label) => vi.spyOn(label, "explode"));
     const playHitArea = scene.getObjectByName("VrSnake main menu play action");
     if (!playHitArea) {
@@ -117,9 +128,7 @@ describe("createXRRunMenu", () => {
     const onQuit = vi.fn();
     const quitMenu = createXRRunMenu(quitScene, [quitController], { onQuit });
     quitMenu.setPhase("main-menu");
-    const quitLabels = quitMenu.group.children.filter(
-      (child): child is CubeText => child instanceof CubeText,
-    );
+    const quitLabels = getCubeTextChildren(quitMenu.group);
     const quitExplode = quitLabels.map((label) =>
       vi.spyOn(label, "explode"),
     );

@@ -1,7 +1,5 @@
 import {
-  BoxGeometry,
   CylinderGeometry,
-  DoubleSide,
   Mesh,
   MeshBasicMaterial,
   Raycaster,
@@ -16,6 +14,7 @@ import {
 } from "./cube-text.ts";
 import type { WebXRSessionService } from "./webxr-sessions.ts";
 import packageJson from "../package.json";
+import { MenuButton } from "./menu-button.ts";
 
 export type XRRunMenuPhase =
   | "main-menu"
@@ -62,24 +61,6 @@ export function createXRRunMenu(
       color: 0xff0000,
     },
     {
-      name: "VrSnake main menu play",
-      text: "Play",
-      y: 0.08,
-      size: 0.022,
-      spacing: 0.004,
-      letterSpacing: 0.012,
-      color: 0xffa500,
-    },
-    {
-      name: "VrSnake main menu quit",
-      text: "Quit",
-      y: -0.18,
-      size: 0.022,
-      spacing: 0.004,
-      letterSpacing: 0.012,
-      color: 0xffa500,
-    },
-    {
       name: "VrSnake main menu version",
       text: `Version ${packageJson.version}`,
       y: -0.5,
@@ -103,27 +84,27 @@ export function createXRRunMenu(
     group.add(text);
   }
 
-  const actions = new Map<string, Mesh>();
-  const actionDefinitions: readonly [string, number][] = [
-    ["play", 0.08],
-    ["quit", -0.18],
+  const actions = new Map<string, MenuButton>();
+  const actionDefinitions = [
+    { name: "play", text: "Play", y: 0.08 },
+    { name: "quit", text: "Quit", y: -0.18 },
   ];
-  for (const [name, y] of actionDefinitions) {
-    const action = new Mesh(
-      new BoxGeometry(0.7, 0.16, 0.1),
-      new MeshBasicMaterial({
-        colorWrite: false,
-        depthWrite: false,
-        side: DoubleSide,
-        transparent: true,
-        opacity: 0,
-      }),
-    );
-    action.name = `VrSnake main menu ${name} action`;
-    action.position.set(0, y, 0);
+  for (const definition of actionDefinitions) {
+    const action = new MenuButton(definition.text, scene, {
+      labelName: `VrSnake main menu ${definition.name}`,
+      hitAreaName: `VrSnake main menu ${definition.name} action`,
+      width: 0.7,
+      height: 0.16,
+      depth: 0.1,
+      cubeSize: 0.022,
+      spacing: 0.004,
+      letterSpacing: 0.012,
+      color: 0xffa500,
+      position: { x: 0, y: definition.y, z: 0 },
+    });
     action.visible = false;
     group.add(action);
-    actions.set(name, action);
+    actions.set(definition.name, action);
   }
 
   const lasers: Mesh[] = [];
@@ -159,10 +140,10 @@ export function createXRRunMenu(
   const setPhase = (nextPhase: XRRunMenuPhase) => {
     phase = nextPhase;
     for (const action of actions.values()) {
-      action.visible = phase === "main-menu" && !actionPending;
+      action.hitArea.visible = phase === "main-menu" && !actionPending;
     }
     for (const child of group.children) {
-      if (child instanceof CubeText) {
+      if (child instanceof CubeText || child instanceof MenuButton) {
         child.visible = phase === "main-menu" || actionPending;
       }
     }
@@ -187,11 +168,13 @@ export function createXRRunMenu(
       raycaster.set(worldPosition, forward);
       group.updateWorldMatrix(true, true);
       const selectedAction = raycaster.intersectObjects(
-        [...actions.values()].filter((action) => action.visible),
+        [...actions.values()]
+          .filter((action) => action.hitArea.visible)
+          .map((action) => action.hitArea),
         false,
       )[0]?.object;
       const action = [...actions.entries()].find(
-        ([, mesh]) => mesh === selectedAction,
+        ([, button]) => button.hitArea === selectedAction,
       );
       if (!action) {
         return;
@@ -201,6 +184,8 @@ export function createXRRunMenu(
       setPhase(phase);
       for (const child of group.children) {
         if (child instanceof CubeText) {
+          child.explode();
+        } else if (child instanceof MenuButton) {
           child.explode();
         }
       }
@@ -225,7 +210,7 @@ export function createXRRunMenu(
 
   return {
     group,
-    cubes: [...actions.values()],
+    cubes: [...actions.values()].map((action) => action.hitArea),
     setPhase,
     dispose() {
       if (explosionTimeout !== undefined) {
@@ -242,6 +227,8 @@ export function createXRRunMenu(
       }
       for (const child of [...group.children]) {
         if (child instanceof CubeText) {
+          child.dispose();
+        } else if (child instanceof MenuButton) {
           child.dispose();
         } else if (child instanceof Mesh) {
           child.geometry.dispose();

@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SnakeGameState } from "../snake-game.ts";
 import { CubeText } from "../cube-text.ts";
 import { createGamePresentation } from "../game-presentation.ts";
+import { MenuButton } from "../menu-button.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -51,6 +52,7 @@ describe("game presentation", () => {
     expect(best).toBeDefined();
     expect(retry).toBeDefined();
     expect(retryHitArea).toBeInstanceOf(Mesh);
+    expect(retry?.parent).toBeInstanceOf(MenuButton);
     expect(panel?.position.z).toBeCloseTo(-1.8);
     if (
       !(title instanceof CubeText) ||

@@ -1,12 +1,10 @@
 import {
   BoxGeometry,
-  DoubleSide,
   EdgesGeometry,
   Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
-  MeshBasicMaterial,
   PerspectiveCamera,
   Quaternion,
   Raycaster,
@@ -19,6 +17,7 @@ import { CubeText } from "./cube-text.ts";
 import { getControllerForward } from "./controller-direction.ts";
 import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
+import { MenuButton } from "./menu-button.ts";
 
 export interface GamePresentation {
   sync(state: SnakeGameState): void;
@@ -54,7 +53,7 @@ export function createGamePresentation(
   let scoreText: CubeText | undefined;
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
   let gameOverPanel: Group | undefined;
-  let retryHitArea: Mesh<BoxGeometry, MeshBasicMaterial> | undefined;
+  let retryButton: MenuButton | undefined;
   const retryRaycaster = new Raycaster();
   retryRaycaster.far = 4;
 
@@ -104,7 +103,9 @@ export function createGamePresentation(
       return;
     }
     for (const child of [...gameOverPanel.children]) {
-      if (child instanceof CubeText) {
+      if (child instanceof MenuButton) {
+        child.dispose();
+      } else if (child instanceof CubeText) {
         child.dispose();
       } else if (child instanceof Mesh) {
         child.geometry.dispose();
@@ -117,7 +118,7 @@ export function createGamePresentation(
     }
     scene.remove(gameOverPanel);
     gameOverPanel = undefined;
-    retryHitArea = undefined;
+    retryButton = undefined;
   };
 
   const showGameOverPanel = (state: SnakeGameState) => {
@@ -165,21 +166,18 @@ export function createGamePresentation(
       -0.1,
       0xffa500,
     );
-    addText("RETRY", "VrSnake game over retry", -0.42, 0xffa500);
-
-    retryHitArea = new Mesh(
-      new BoxGeometry(0.7, 0.2, 0.1),
-      new MeshBasicMaterial({
-        colorWrite: false,
-        depthWrite: false,
-        side: DoubleSide,
-        transparent: true,
-        opacity: 0,
-      }),
-    );
-    retryHitArea.name = "VrSnake game over retry hit area";
-    retryHitArea.position.set(0, -0.42, 0);
-    gameOverPanel.add(retryHitArea);
+    retryButton = new MenuButton("RETRY", scene, {
+      labelName: "VrSnake game over retry",
+      hitAreaName: "VrSnake game over retry hit area",
+      width: 0.7,
+      height: 0.2,
+      depth: 0.1,
+      cubeSize: 0.018,
+      spacing: 0.003,
+      color: 0xffa500,
+      position: { x: 0, y: -0.42, z: 0 },
+    });
+    gameOverPanel.add(retryButton);
   };
 
   return {
@@ -208,7 +206,7 @@ export function createGamePresentation(
       }
     },
     selectRetry(controller) {
-      if (!retryHitArea || !gameOverPanel) {
+      if (!retryButton || !gameOverPanel) {
         return false;
       }
       controller.updateWorldMatrix(true, false);
@@ -217,7 +215,7 @@ export function createGamePresentation(
         getControllerForward(controller),
       );
       gameOverPanel.updateWorldMatrix(true, true);
-      return retryRaycaster.intersectObject(retryHitArea, false).length > 0;
+      return retryButton.isHitBy(retryRaycaster);
     },
     dispose() {
       if (scoreTextTimeout) {
