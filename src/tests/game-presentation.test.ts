@@ -1,9 +1,11 @@
 import {
   BoxGeometry,
+  Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
   MeshToonMaterial,
+  PerspectiveCamera,
   Scene,
 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,10 +13,39 @@ import type { SnakeGameState } from "../snake-game.ts";
 import { createGamePresentation } from "../game-presentation.ts";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe("game presentation", () => {
+  it("shows the current score in front of the camera for one second after a target is eaten", () => {
+    vi.useFakeTimers();
+    const scene = new Scene();
+    const camera = new PerspectiveCamera();
+    scene.add(camera);
+    const presentation = createGamePresentation(scene);
+    const state: SnakeGameState = {
+      snake: { segments: [{ x: 0, y: 0, z: 0 }], direction: "positiveX" },
+      target: { x: 3, y: 2, z: -4 },
+      score: 0,
+      bestScore: 0,
+      status: "playing",
+    };
+
+    presentation.sync(state);
+    presentation.sync({ ...state, score: 1 });
+
+    const scoreText = camera.getObjectByName("VrSnake cube text");
+    expect(scoreText).toBeInstanceOf(Group);
+    expect(scoreText?.position.toArray()).toEqual([0, 0, -1]);
+
+    vi.advanceTimersByTime(999);
+    expect(camera.getObjectByName("VrSnake cube text")).toBe(scoreText);
+
+    vi.advanceTimersByTime(1);
+    expect(camera.getObjectByName("VrSnake cube text")).toBeUndefined();
+  });
+
   it("synchronizes the target without creating a camera HUD", () => {
     const scene = new Scene();
     const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
