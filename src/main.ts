@@ -66,6 +66,14 @@ if (app) {
 
     window.addEventListener("resize", resize);
     resize();
+    const xrGameplay = {
+      start: (session: XRSession) => gameplay.start(session),
+      stop: () => gameplay.stop(),
+      update() {
+        gameplay.update();
+        xrMenu?.update();
+      },
+    };
     sessions = createWebXRSessionService(
       undefined,
       createXRRenderingLifecycle(
@@ -73,7 +81,7 @@ if (app) {
         foundation.scene,
         foundation.camera,
         resize,
-        gameplay,
+        xrGameplay,
       ),
     );
     xrMenu = createXRRunMenu(foundation.scene, targetRays, {

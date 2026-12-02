@@ -1,4 +1,12 @@
-import { Group, Object3D, PerspectiveCamera, Scene, Vector3 } from "three";
+import {
+  Group,
+  Mesh,
+  MeshToonMaterial,
+  Object3D,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+} from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../../package.json";
 import { CubeText } from "../cube-text.ts";
@@ -182,6 +190,56 @@ describe("createXRRunMenu", () => {
     dispatchSelect(controller);
     expect(onStart).toHaveBeenCalledOnce();
     expect(onQuit).not.toHaveBeenCalled();
+    menu.dispose();
+  });
+
+  it("lightens a button while a controller ray hovers over it", () => {
+    const scene = new Scene();
+    const controller = new Group();
+    scene.add(controller);
+    const menu = createXRRunMenu(scene, [controller]);
+    menu.setPhase("main-menu");
+    const play = scene.getObjectByName("VrSnake main menu play");
+    const hitArea = scene.getObjectByName("VrSnake main menu play action");
+    if (
+      !(play instanceof CubeText) ||
+      !(play.parent instanceof MenuButton) ||
+      !(hitArea instanceof Mesh)
+    ) {
+      throw new Error("Play menu button is missing.");
+    }
+    const pixel = play.children[0];
+    if (
+      !(pixel instanceof Mesh) ||
+      !(pixel.material instanceof MeshToonMaterial)
+    ) {
+      throw new Error("Play label has no cube material.");
+    }
+    const baseColor = pixel.material.color.clone();
+    const hitPosition = hitArea.getWorldPosition(new Vector3());
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      hitPosition.clone().sub(controller.position).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+
+    menu.update();
+
+    expect(pixel.material.color.r).toBeGreaterThanOrEqual(baseColor.r);
+    expect(pixel.material.color.g).toBeGreaterThanOrEqual(baseColor.g);
+    expect(pixel.material.color.b).toBeGreaterThanOrEqual(baseColor.b);
+    expect(
+      pixel.material.color.r + pixel.material.color.g + pixel.material.color.b,
+    ).toBeGreaterThan(baseColor.r + baseColor.g + baseColor.b);
+
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      new Vector3(1, 0, 0),
+    );
+    controller.updateMatrixWorld(true);
+    menu.update();
+
+    expect(pixel.material.color.getHex()).toBe(baseColor.getHex());
     menu.dispose();
   });
 

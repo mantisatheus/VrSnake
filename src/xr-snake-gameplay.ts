@@ -235,6 +235,7 @@ export function createXRSnakeGameplay(
       previewRay.visible = false;
     },
     update() {
+      presentation.updateHover(controllers);
       if (activeSession) {
         const inputSources = activeSession.inputSources
           ? [...activeSession.inputSources]

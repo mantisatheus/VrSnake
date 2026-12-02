@@ -36,6 +36,7 @@ export interface XRRunMenuOptions {
 export interface XRRunMenu {
   readonly group: Object3D;
   readonly cubes: readonly Mesh[];
+  update(): void;
   setPhase(phase: XRRunMenuPhase): void;
   dispose(): void;
 }
@@ -211,6 +212,9 @@ export function createXRRunMenu(
   return {
     group,
     cubes: [...actions.values()].map((action) => action.hitArea),
+    update() {
+      MenuButton.updateHover([...actions.values()], controllers);
+    },
     setPhase,
     dispose() {
       if (explosionTimeout !== undefined) {

@@ -22,6 +22,7 @@ import { MenuButton } from "./menu-button.ts";
 export interface GamePresentation {
   sync(state: SnakeGameState): void;
   setVisible(visible: boolean): void;
+  updateHover(controllers: readonly Object3D[]): void;
   selectRetry(controller: Object3D): boolean;
   dispose(): void;
 }
@@ -203,6 +204,11 @@ export function createGamePresentation(
       }
       if (gameOverPanel) {
         gameOverPanel.visible = visible;
+      }
+    },
+    updateHover(controllers) {
+      if (retryButton) {
+        MenuButton.updateHover([retryButton], controllers);
       }
     },
     selectRetry(controller) {

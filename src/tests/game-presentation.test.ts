@@ -94,6 +94,67 @@ describe("game presentation", () => {
     presentation.dispose();
   });
 
+  it("lightens the retry label while a controller ray hovers over it", () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera();
+    scene.add(camera);
+    const presentation = createGamePresentation(scene);
+    const state: SnakeGameState = {
+      snake: { segments: [{ x: 0, y: 0, z: 0 }], direction: "positiveX" },
+      target: { x: 3, y: 2, z: -4 },
+      score: 4,
+      bestScore: 8,
+      status: "playing",
+    };
+    presentation.sync(state);
+    presentation.sync({ ...state, status: "game-over" });
+
+    const retry = scene.getObjectByName("VrSnake game over retry");
+    const hitArea = scene.getObjectByName("VrSnake game over retry hit area");
+    const controller = new Group();
+    scene.add(controller);
+    if (
+      !(retry instanceof CubeText) ||
+      !(retry.parent instanceof MenuButton) ||
+      !(hitArea instanceof Mesh)
+    ) {
+      throw new Error("Game-over retry button is missing.");
+    }
+    const pixel = retry.children[0];
+    if (
+      !(pixel instanceof Mesh) ||
+      !(pixel.material instanceof MeshToonMaterial)
+    ) {
+      throw new Error("Retry label has no cube material.");
+    }
+    const baseColor = pixel.material.color.clone();
+    const hitPosition = hitArea.getWorldPosition(new Vector3());
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      hitPosition.clone().sub(controller.position).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+
+    presentation.updateHover([controller]);
+
+    expect(pixel.material.color.r).toBeGreaterThanOrEqual(baseColor.r);
+    expect(pixel.material.color.g).toBeGreaterThanOrEqual(baseColor.g);
+    expect(pixel.material.color.b).toBeGreaterThanOrEqual(baseColor.b);
+    expect(
+      pixel.material.color.r + pixel.material.color.g + pixel.material.color.b,
+    ).toBeGreaterThan(baseColor.r + baseColor.g + baseColor.b);
+
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      new Vector3(1, 0, 0),
+    );
+    controller.updateMatrixWorld(true);
+    presentation.updateHover([controller]);
+
+    expect(pixel.material.color.getHex()).toBe(baseColor.getHex());
+    presentation.dispose();
+  });
+
   it("shows the score for one second, then explodes its cubes outward", () => {
     vi.useFakeTimers();
     vi.spyOn(Math, "random").mockReturnValue(0.5);
