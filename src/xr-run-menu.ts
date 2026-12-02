@@ -1,17 +1,21 @@
 import {
   BoxGeometry,
-  CanvasTexture,
   CylinderGeometry,
+  DoubleSide,
   Mesh,
   MeshBasicMaterial,
   Raycaster,
-  SRGBColorSpace,
   Vector3,
   Object3D,
   type Scene,
 } from "three";
 import { getControllerForward } from "./controller-direction.ts";
+import {
+  CUBE_TEXT_EXPLOSION_DURATION_MS,
+  CubeText,
+} from "./cube-text.ts";
 import type { WebXRSessionService } from "./webxr-sessions.ts";
+import packageJson from "../package.json";
 
 export type XRRunMenuPhase =
   | "main-menu"
@@ -25,6 +29,7 @@ export interface XRRunMenuOptions {
   readonly onPause?: () => void;
   readonly onResume?: () => void;
   readonly onRestart?: () => void;
+  readonly onQuit?: () => void;
   readonly onReturn?: () => void;
   readonly sessions?: WebXRSessionService;
 }
@@ -46,48 +51,74 @@ export function createXRRunMenu(
   group.position.set(0, 1.2, -2);
   scene.add(group);
 
-  const cubes = new Map<string, Mesh>();
-  const cubeDefinitions: readonly [string, string, number][] = [
-    ["VrSnake 3D start", "START", 0.24],
-    ["VrSnake 3D pause", "PAUSE", 0.24],
-    ["VrSnake 3D resume", "RESUME", 0.24],
-    ["VrSnake 3D restart", "RESTART", -0.12],
-    ["VrSnake 3D return", "EXIT", -0.48],
+  const labels = [
+    {
+      name: "VrSnake main menu title",
+      text: "Snake vr",
+      y: 0.56,
+      size: 0.035,
+      spacing: 0.005,
+      color: 0xff0000,
+    },
+    {
+      name: "VrSnake main menu play",
+      text: "Play",
+      y: 0.08,
+      size: 0.022,
+      spacing: 0.004,
+      color: 0xffa500,
+    },
+    {
+      name: "VrSnake main menu quit",
+      text: "Quit",
+      y: -0.18,
+      size: 0.022,
+      spacing: 0.004,
+      color: 0xffa500,
+    },
+    {
+      name: "VrSnake main menu version",
+      text: `Version ${packageJson.version}`,
+      y: -0.5,
+      size: 0.012,
+      spacing: 0.002,
+      color: 0xffffff,
+    },
   ];
 
-  for (const [name, label, x] of cubeDefinitions) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 128;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      throw new Error("Unable to create the 3D menu canvas context.");
-    }
-    context.fillStyle = "rgba(9, 11, 16, 0.94)";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = "#aa3bff";
-    context.lineWidth = 8;
-    context.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
-    context.fillStyle = "#f7f9fc";
-    context.font = "bold 44px system-ui, sans-serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(label, canvas.width / 2, canvas.height / 2);
-
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    const material = new MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      depthTest: false,
+  for (const definition of labels) {
+    const text = new CubeText(definition.text, scene, {
+      cubeSize: definition.size,
+      spacing: definition.spacing,
+      color: definition.color,
+      position: { x: 0, y: definition.y, z: 0 },
     });
-    const cube = new Mesh(new BoxGeometry(0.38, 0.38, 0.38), material);
-    cube.name = name;
-    cube.position.set(0, x, 0);
-    cube.renderOrder = 10;
-    cube.visible = false;
-    group.add(cube);
-    cubes.set(name, cube);
+    text.name = definition.name;
+    text.visible = false;
+    group.add(text);
+  }
+
+  const actions = new Map<string, Mesh>();
+  const actionDefinitions: readonly [string, number][] = [
+    ["play", 0.08],
+    ["quit", -0.18],
+  ];
+  for (const [name, y] of actionDefinitions) {
+    const action = new Mesh(
+      new BoxGeometry(0.7, 0.16, 0.1),
+      new MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        side: DoubleSide,
+        transparent: true,
+        opacity: 0,
+      }),
+    );
+    action.name = `VrSnake main menu ${name} action`;
+    action.position.set(0, y, 0);
+    action.visible = false;
+    group.add(action);
+    actions.set(name, action);
   }
 
   const lasers: Mesh[] = [];
@@ -115,14 +146,20 @@ export function createXRRunMenu(
   }
 
   const raycaster = new Raycaster();
+  raycaster.far = 4;
   const worldPosition = new Vector3();
-  const setPhase = (phase: XRRunMenuPhase) => {
-    const visibleNames = new Set<string>();
-    if (phase === "main-menu") {
-      visibleNames.add("VrSnake 3D start");
+  let phase: XRRunMenuPhase = "starting";
+  let actionPending = false;
+  let explosionTimeout: ReturnType<typeof setTimeout> | undefined;
+  const setPhase = (nextPhase: XRRunMenuPhase) => {
+    phase = nextPhase;
+    for (const action of actions.values()) {
+      action.visible = phase === "main-menu" && !actionPending;
     }
-    for (const [name, cube] of cubes) {
-      cube.visible = visibleNames.has(name);
+    for (const child of group.children) {
+      if (child instanceof CubeText) {
+        child.visible = phase === "main-menu" || actionPending;
+      }
     }
     lasers.forEach((laser) => {
       laser.visible = phase === "main-menu" || phase === "game-over";
@@ -137,47 +174,40 @@ export function createXRRunMenu(
       removeEventListener(type: string, listener: () => void): void;
     };
     const onSelect = () => {
+      if (actionPending) {
+        return;
+      }
       controller.getWorldPosition(worldPosition);
       const forward = getControllerForward(controller);
       raycaster.set(worldPosition, forward);
-      const visibleCubes = [...cubes.values()].filter(
-        (cube) => cube.visible,
+      group.updateWorldMatrix(true, true);
+      const selectedAction = raycaster.intersectObjects(
+        [...actions.values()].filter((action) => action.visible),
+        false,
+      )[0]?.object;
+      const action = [...actions.entries()].find(
+        ([, mesh]) => mesh === selectedAction,
       );
-      let closest: Mesh | undefined;
-      let closestDistance = 0.5;
-      for (const cube of visibleCubes) {
-        cube.updateWorldMatrix(true, false);
-        const cubePosition = new Vector3();
-        cube.getWorldPosition(cubePosition);
-        const alongRay = cubePosition.clone().sub(worldPosition).dot(forward);
-        if (alongRay < 0) {
-          continue;
-        }
-        const distance = raycaster.ray.distanceSqToPoint(cubePosition);
-        if (distance < closestDistance * closestDistance) {
-          closestDistance = Math.sqrt(distance);
-          closest = cube;
-        }
-      }
-      if (!closest) {
+      if (!action) {
         return;
       }
-      switch (closest.name) {
-        case "VrSnake 3D start":
-          options.onStart?.();
-          break;
-        case "VrSnake 3D pause":
-          options.onPause?.();
-          break;
-        case "VrSnake 3D resume":
-          options.onResume?.();
-          break;
-        case "VrSnake 3D restart":
-          options.onRestart?.();
-          break;
-        case "VrSnake 3D return":
-          options.onReturn?.();
-          break;
+
+      actionPending = true;
+      setPhase(phase);
+      for (const child of group.children) {
+        if (child instanceof CubeText) {
+          child.explode();
+        }
+      }
+      explosionTimeout = setTimeout(() => {
+        actionPending = false;
+        explosionTimeout = undefined;
+        setPhase(phase);
+      }, CUBE_TEXT_EXPLOSION_DURATION_MS);
+      if (action[0] === "play") {
+        options.onStart?.();
+      } else {
+        (options.onQuit ?? options.onReturn)?.();
       }
     };
     eventTarget.addEventListener("select", onSelect);
@@ -190,9 +220,13 @@ export function createXRRunMenu(
 
   return {
     group,
-    cubes: [...cubes.values()],
+    cubes: [...actions.values()],
     setPhase,
     dispose() {
+      if (explosionTimeout !== undefined) {
+        clearTimeout(explosionTimeout);
+        explosionTimeout = undefined;
+      }
       removeListeners.forEach((removeListener) => removeListener());
       unsubscribe?.();
       scene.remove(group);
@@ -201,11 +235,13 @@ export function createXRRunMenu(
         laser.geometry.dispose();
         (laser.material as MeshBasicMaterial).dispose();
       }
-      for (const cube of cubes.values()) {
-        const material = cube.material as MeshBasicMaterial;
-        material.map?.dispose();
-        material.dispose();
-        cube.geometry.dispose();
+      for (const child of [...group.children]) {
+        if (child instanceof CubeText) {
+          child.dispose();
+        } else if (child instanceof Mesh) {
+          child.geometry.dispose();
+          (child.material as MeshBasicMaterial).dispose();
+        }
       }
     },
   };

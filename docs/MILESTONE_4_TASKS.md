@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05 through M4-10 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05 through M4-11 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -196,5 +196,23 @@ Acceptance Criteria:
 - Selecting Play hides the menu and starts exactly one movement loop.
 - Exiting or restarting returns behavior to the appropriate menu or run state.
 - A mocked XR flow covers session entry through Play selection.
+
+## M4-11: Redesign the main menu
+
+Approval: Approved.
+
+- [x] Match the world-space main menu's visual style to the game-over panel using `CubeText`.
+- [x] Show a large "Snake vr" title, smaller Play and Quit actions, and the current project version.
+- [x] Explode every menu text label when Play or Quit is selected.
+- [x] Keep Play's run-start behavior and make Quit leave the immersive session.
+- [x] Test menu text, version, action selection, and explosion behavior.
+
+Acceptance Criteria:
+
+- The title, Play, Quit, and version labels are vertically ordered and use cube text.
+- The displayed version always matches `package.json`.
+- Selecting either action calls `CubeText.explode()` for every menu label.
+- Play starts the run; Quit returns to the browser by leaving the XR session.
+- Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

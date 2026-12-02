@@ -16,6 +16,8 @@ export interface CubeTextOptions {
   readonly position?: { readonly x: number; readonly y: number; readonly z: number };
 }
 
+export const CUBE_TEXT_EXPLOSION_DURATION_MS = 512;
+
 const cubeTextFont: Readonly<Record<string, readonly string[]>> = {
   A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
   B: ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
@@ -44,6 +46,7 @@ const cubeTextFont: Readonly<Record<string, readonly string[]>> = {
   Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
   Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
   ":": ["00000", "00100", "00100", "00000", "00100", "00100", "00000"],
+  ".": ["00000", "00000", "00000", "00000", "00000", "00100", "00100"],
   "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
   "2": ["01110", "10001", "00001", "01110", "10000", "10000", "11111"],
@@ -143,7 +146,7 @@ export class CubeText extends Group {
     }
   }
 
-  private explode(): void {
+  explode(): void {
     if (this.disposed || this.exploding) {
       return;
     }
@@ -169,7 +172,7 @@ export class CubeText extends Group {
       for (const [index, cube] of cubes.entries()) {
         cube.position.addScaledVector(velocities[index], 0.016);
       }
-      if (elapsed >= 500) {
+      if (elapsed >= CUBE_TEXT_EXPLOSION_DURATION_MS) {
         this.dispose();
       }
     }, 16);

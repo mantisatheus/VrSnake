@@ -80,7 +80,7 @@ if (app) {
       onPause: () => gameplay.pause(),
       onResume: () => gameplay.resume(),
       onRestart: () => gameplay.restart(),
-      onReturn: () => {
+      onQuit: () => {
         gameplay.returnToMenu();
         void sessions.leaveImmersiveVr();
       },

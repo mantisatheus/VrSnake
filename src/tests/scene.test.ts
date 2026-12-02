@@ -102,6 +102,12 @@ describe("snake scene objects", () => {
     }
   });
 
+  it("renders periods used in version labels", () => {
+    const text = new CubeText(".", new Scene());
+
+    expect(text.children.length).toBeGreaterThan(0);
+  });
+
   it("creates a horizontal floor plane at world floor level", () => {
     const floor = createFloorPlane();
 
