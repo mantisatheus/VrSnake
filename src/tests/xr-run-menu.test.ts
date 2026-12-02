@@ -76,7 +76,7 @@ describe("createXRRunMenu", () => {
     expect(title.text).toBe("SNAKE VR");
     expect(play.text).toBe("PLAY");
     expect(quit.text).toBe("QUIT");
-    expect(version.text).toBe(`VERSION ${packageJson.version}`);
+    expect(version.text).toBe(`VERSION ${packageJson.version}`.toUpperCase());
     expect(title.position.y).toBeGreaterThan(play.position.y);
     expect(play.position.y).toBeGreaterThan(quit.position.y);
     expect(quit.position.y).toBeGreaterThan(version.position.y);

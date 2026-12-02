@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05 through M4-12 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05 through M4-14 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -244,6 +244,20 @@ Acceptance Criteria:
 
 - Selecting Retry triggers the explosion animation for the game-over title, score, best score, and button label.
 - A fresh run begins immediately while the game-over menu explodes, then the panel is removed when the animation completes.
+- Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
+
+## M4-14: Mark the project version as alpha
+
+Approval: Approved.
+
+- [x] Set the package and lockfile version to `0.0.0-alpha.0`.
+- [x] Keep the main-menu version label synchronized with the package version.
+- [x] Test and build with the alpha version.
+
+Acceptance Criteria:
+
+- The project and lockfile report `0.0.0-alpha.0`.
+- The main-menu version label displays the current package version.
 - Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

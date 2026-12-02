@@ -240,7 +240,7 @@ Acceptance criteria:
 
 None.
 
-Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 tasks M4-01 through M4-03 and M4-05 through M4-13 are complete; M4-04 remains unapproved.
+Milestone 1 is implemented. M2-01 through M2-06 are complete. M3-01 through M3-05 are complete. Milestone 4 tasks M4-01 through M4-03 and M4-05 through M4-14 are complete; M4-04 remains unapproved.
 
 ## Backlog
 
