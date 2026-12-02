@@ -54,6 +54,7 @@ describe("game presentation", () => {
     expect(startingPosition).toBeDefined();
     if (cube instanceof Mesh && startingPosition) {
       expect(cube.position.distanceTo(startingPosition)).toBeGreaterThan(0);
+      expect(cube.position.z).toBeGreaterThan(startingPosition.z);
     }
 
     vi.advanceTimersByTime(420);

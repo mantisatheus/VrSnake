@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   Group,
   Mesh,
+  Vector3,
   type ColorRepresentation,
   type Scene,
 } from "three";
@@ -104,4 +105,61 @@ export function createCubeText(
 
   scene.add(group);
   return group;
+}
+
+export function explodeCubeText(group: Group): () => void {
+  const cubes = group.children.filter(
+    (child): child is Mesh => child instanceof Mesh,
+  );
+  const velocities = cubes.map((cube) => {
+    const direction = new Vector3(cube.position.x, cube.position.y, 0);
+    if (direction.lengthSq() === 0) {
+      direction.set(Math.random() - 0.5, Math.random() - 0.5, 0);
+    }
+    direction.normalize();
+    direction.z = 0.35;
+    direction.normalize();
+    return direction.multiplyScalar(Math.random() * 0.5);
+  });
+
+  let elapsed = 0;
+  let interval: ReturnType<typeof setInterval> | undefined;
+  let disposed = false;
+  const dispose = () => {
+    if (disposed) {
+      return;
+    }
+    disposed = true;
+    if (interval !== undefined) {
+      clearInterval(interval);
+    }
+    disposeCubeText(group);
+  };
+
+  interval = setInterval(() => {
+    elapsed += 16;
+    for (const [index, cube] of cubes.entries()) {
+      cube.position.addScaledVector(velocities[index], 0.016);
+    }
+    if (elapsed >= 500) {
+      dispose();
+    }
+  }, 16);
+
+  return dispose;
+}
+
+export function disposeCubeText(group: Group): void {
+  group.removeFromParent();
+  for (const child of [...group.children]) {
+    if (!(child instanceof Mesh)) {
+      continue;
+    }
+    child.geometry.dispose();
+    if (Array.isArray(child.material)) {
+      child.material.forEach((material) => material.dispose());
+    } else {
+      child.material.dispose();
+    }
+  }
 }

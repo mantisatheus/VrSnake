@@ -6,11 +6,14 @@ import {
   LineSegments,
   Mesh,
   PerspectiveCamera,
-  Vector3,
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
-import { createCubeText } from "./cube-text.ts";
+import {
+  createCubeText,
+  disposeCubeText,
+  explodeCubeText,
+} from "./cube-text.ts";
 import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
 
@@ -45,66 +48,25 @@ export function createGamePresentation(
   let previousScore: number | undefined;
   let scoreText: Group | undefined;
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
-  let scoreTextExplosion: ReturnType<typeof setInterval> | undefined;
-  let scoreTextExplodeElapsed = 0;
+  let cancelScoreTextExplosion: (() => void) | undefined;
 
   const disposeScoreText = () => {
     if (!scoreText) {
       return;
     }
-    scoreText.removeFromParent();
-    for (const child of [...scoreText.children]) {
-      if (child instanceof Mesh) {
-        child.geometry.dispose();
-        if (Array.isArray(child.material)) {
-          child.material.forEach((material) => material.dispose());
-        } else {
-          child.material.dispose();
-        }
-      }
+    if (cancelScoreTextExplosion) {
+      cancelScoreTextExplosion();
+      cancelScoreTextExplosion = undefined;
+    } else {
+      disposeCubeText(scoreText);
     }
     scoreText = undefined;
   };
 
   const explodeScoreText = () => {
-    if (!scoreText) {
-      return;
+    if (scoreText) {
+      cancelScoreTextExplosion = explodeCubeText(scoreText);
     }
-
-    const velocities = [...scoreText.children]
-      .filter((child): child is Mesh => child instanceof Mesh)
-      .map((cube) => {
-        const radial = new Vector3(cube.position.x, cube.position.y, 0);
-        if (radial.lengthSq() === 0) {
-          radial.set(
-            Math.random() - 0.5,
-            Math.random() - 0.5,
-            0,
-          );
-        }
-        radial.normalize();
-        radial.z = 0.35;
-        radial.normalize();
-        return radial.multiplyScalar(Math.random() * 0.5);
-      });
-
-    const cubes = [...scoreText.children].filter(
-      (child): child is Mesh => child instanceof Mesh,
-    );
-    scoreTextExplodeElapsed = 0;
-    scoreTextExplosion = setInterval(() => {
-      scoreTextExplodeElapsed += 16;
-      for (const [index, cube] of cubes.entries()) {
-        cube.position.addScaledVector(velocities[index], 0.016);
-      }
-      if (scoreTextExplodeElapsed >= 500) {
-        if (scoreTextExplosion) {
-          clearInterval(scoreTextExplosion);
-          scoreTextExplosion = undefined;
-        }
-        disposeScoreText();
-      }
-    }, 16);
   };
 
   const showScoreText = (score: number) => {
@@ -118,10 +80,6 @@ export function createGamePresentation(
 
     if (scoreTextTimeout) {
       clearTimeout(scoreTextTimeout);
-    }
-    if (scoreTextExplosion) {
-      clearInterval(scoreTextExplosion);
-      scoreTextExplosion = undefined;
     }
     disposeScoreText();
     scoreText = createCubeText(String(score), scene, {
@@ -151,10 +109,6 @@ export function createGamePresentation(
     dispose() {
       if (scoreTextTimeout) {
         clearTimeout(scoreTextTimeout);
-      }
-      if (scoreTextExplosion) {
-        clearInterval(scoreTextExplosion);
-        scoreTextExplosion = undefined;
       }
       disposeScoreText();
       scene.remove(target);
