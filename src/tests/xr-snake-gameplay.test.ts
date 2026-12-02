@@ -1,5 +1,6 @@
-import { Group, Scene, Vector3 } from "three";
+import { Group, Scene, Vector3, type Object3D } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CUBE_TEXT_EXPLOSION_DURATION_MS, CubeText } from "../cube-text.ts";
 import { createSceneFoundation } from "../scene.ts";
 import {
   createXRSnakeGameplay,
@@ -134,7 +135,7 @@ describe("XR snake gameplay", () => {
     });
   });
 
-  it("restarts the run when the scene-level game-over retry text is selected", () => {
+  it("explodes the game-over menu and restarts after retry is selected", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
     const controller = new Group();
@@ -148,6 +149,23 @@ describe("XR snake gameplay", () => {
     vi.advanceTimersByTime(10_500);
 
     expect(gameplay.getState().status).toBe("game-over");
+    const gameOverPanel = foundation.scene.getObjectByName(
+      "VrSnake game over panel",
+    );
+    if (!gameOverPanel) {
+      throw new Error("Game-over panel is missing.");
+    }
+    const explode = gameOverPanel.children
+      .flatMap((child) => {
+        const text: CubeText[] = [];
+        child.traverse((descendant: Object3D) => {
+          if (descendant instanceof CubeText) {
+            text.push(descendant);
+          }
+        });
+        return text;
+      })
+      .map((label) => vi.spyOn(label, "explode"));
     const retryHitArea = foundation.scene.getObjectByName(
       "VrSnake game over retry hit area",
     );
@@ -166,6 +184,8 @@ describe("XR snake gameplay", () => {
     controller.updateMatrixWorld(true);
     dispatchSelect(controller);
 
+    expect(explode).toHaveLength(4);
+    explode.forEach((spy) => expect(spy).toHaveBeenCalledOnce());
     expect(gameplay.getState()).toMatchObject({
       score: 0,
       status: "playing",
@@ -174,6 +194,10 @@ describe("XR snake gameplay", () => {
         direction: "positiveX",
       },
     });
+    expect(
+      foundation.scene.getObjectByName("VrSnake game over panel"),
+    ).toBeDefined();
+    vi.advanceTimersByTime(CUBE_TEXT_EXPLOSION_DURATION_MS);
     expect(
       foundation.scene.getObjectByName("VrSnake game over panel"),
     ).toBeUndefined();

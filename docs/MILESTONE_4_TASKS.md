@@ -231,4 +231,19 @@ Acceptance Criteria:
 - A run advances after its first movement interval without duplicate loops.
 - Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
+## M4-13: Explode the game-over menu on retry
+
+Approval: Approved.
+
+- [x] Explode each game-over menu label when the Retry button is selected.
+- [x] Keep the game-over menu visible for the explosion animation while starting the fresh run immediately.
+- [x] Prevent repeated retry selections and dispose of the completed animation.
+- [x] Test the explosion and immediate restart through mocked controller selection.
+
+Acceptance Criteria:
+
+- Selecting Retry triggers the explosion animation for the game-over title, score, best score, and button label.
+- A fresh run begins immediately while the game-over menu explodes, then the panel is removed when the animation completes.
+- Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
+
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

@@ -13,7 +13,10 @@ import {
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
-import { CubeText } from "./cube-text.ts";
+import {
+  CUBE_TEXT_EXPLOSION_DURATION_MS,
+  CubeText,
+} from "./cube-text.ts";
 import { getControllerForward } from "./controller-direction.ts";
 import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
@@ -55,6 +58,8 @@ export function createGamePresentation(
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
   let gameOverPanel: Group | undefined;
   let retryButton: MenuButton | undefined;
+  let retrySelected = false;
+  let retryExplosionTimeout: ReturnType<typeof setTimeout> | undefined;
   const retryRaycaster = new Raycaster();
   retryRaycaster.far = 4;
 
@@ -103,6 +108,10 @@ export function createGamePresentation(
     if (!gameOverPanel) {
       return;
     }
+    if (retryExplosionTimeout !== undefined) {
+      clearTimeout(retryExplosionTimeout);
+      retryExplosionTimeout = undefined;
+    }
     for (const child of [...gameOverPanel.children]) {
       if (child instanceof MenuButton) {
         child.dispose();
@@ -120,6 +129,7 @@ export function createGamePresentation(
     scene.remove(gameOverPanel);
     gameOverPanel = undefined;
     retryButton = undefined;
+    retrySelected = false;
   };
 
   const showGameOverPanel = (state: SnakeGameState) => {
@@ -193,7 +203,7 @@ export function createGamePresentation(
 
       if (state.status === "game-over" && !gameOverPanel) {
         showGameOverPanel(state);
-      } else if (state.status !== "game-over") {
+      } else if (state.status !== "game-over" && !retrySelected) {
         disposeGameOverPanel();
       }
     },
@@ -212,7 +222,7 @@ export function createGamePresentation(
       }
     },
     selectRetry(controller) {
-      if (!retryButton || !gameOverPanel) {
+      if (!retryButton || !gameOverPanel || retrySelected) {
         return false;
       }
       controller.updateWorldMatrix(true, false);
@@ -221,7 +231,23 @@ export function createGamePresentation(
         getControllerForward(controller),
       );
       gameOverPanel.updateWorldMatrix(true, true);
-      return retryButton.isHitBy(retryRaycaster);
+      if (!retryButton.isHitBy(retryRaycaster)) {
+        return false;
+      }
+
+      retrySelected = true;
+      for (const child of gameOverPanel.children) {
+        if (child instanceof MenuButton) {
+          child.explode();
+        } else if (child instanceof CubeText) {
+          child.explode();
+        }
+      }
+      retryExplosionTimeout = setTimeout(() => {
+        retryExplosionTimeout = undefined;
+        disposeGameOverPanel();
+      }, CUBE_TEXT_EXPLOSION_DURATION_MS);
+      return true;
     },
     dispose() {
       if (scoreTextTimeout) {
