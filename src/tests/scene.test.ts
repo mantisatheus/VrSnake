@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   Color,
   DataTexture,
+  Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
@@ -16,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { GRID_CELL_SIZE_METERS } from "../game-state.ts";
 import {
   createCube,
+  createCubeText,
   createFloorPlane,
   createSceneFoundation,
   createSnakeOutline,
@@ -69,6 +71,36 @@ describe("createSceneFoundation", () => {
 });
 
 describe("snake scene objects", () => {
+  it("creates text from a set of cubes and adds it to the scene", () => {
+    const scene = new Scene();
+    const text = createCubeText("A", scene, {
+      cubeSize: 0.08,
+      spacing: 0.02,
+      color: 0xff0000,
+      position: { x: 1, y: 2, z: -3 },
+    });
+
+    expect(text).toBeInstanceOf(Group);
+    expect(text.name).toBe("VrSnake cube text");
+    expect(text.position.toArray()).toEqual([1, 2, -3]);
+    expect(scene.getObjectByName("VrSnake cube text")).toBe(text);
+    expect(text.children.length).toBeGreaterThan(0);
+    for (const cube of text.children) {
+      expect(cube).toBeInstanceOf(Mesh);
+      if (!(cube instanceof Mesh)) {
+        throw new Error("Cube text contains a non-mesh child.");
+      }
+      expect(cube.geometry).toBeInstanceOf(BoxGeometry);
+      expect(cube.geometry.parameters).toMatchObject({
+        width: 0.08,
+        height: 0.08,
+        depth: 0.08,
+      });
+      expect(cube.material).toBeInstanceOf(MeshToonMaterial);
+      expect((cube.material as MeshToonMaterial).color.getHex()).toBe(0xff0000);
+    }
+  });
+
   it("creates a horizontal floor plane at world floor level", () => {
     const floor = createFloorPlane();
 
