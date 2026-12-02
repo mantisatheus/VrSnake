@@ -1,7 +1,6 @@
 import {
   BoxGeometry,
   EdgesGeometry,
-  Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
@@ -9,11 +8,7 @@ import {
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
-import {
-  createCubeText,
-  disposeCubeText,
-  explodeCubeText,
-} from "./cube-text.ts";
+import { CubeText } from "./cube-text.ts";
 import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
 
@@ -46,26 +41,20 @@ export function createGamePresentation(
   scene.add(target);
 
   let previousScore: number | undefined;
-  let scoreText: Group | undefined;
+  let scoreText: CubeText | undefined;
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
-  let cancelScoreTextExplosion: (() => void) | undefined;
 
   const disposeScoreText = () => {
     if (!scoreText) {
       return;
     }
-    if (cancelScoreTextExplosion) {
-      cancelScoreTextExplosion();
-      cancelScoreTextExplosion = undefined;
-    } else {
-      disposeCubeText(scoreText);
-    }
+    scoreText.dispose();
     scoreText = undefined;
   };
 
   const explodeScoreText = () => {
     if (scoreText) {
-      cancelScoreTextExplosion = explodeCubeText(scoreText);
+      scoreText.remove();
     }
   };
 
@@ -82,7 +71,7 @@ export function createGamePresentation(
       clearTimeout(scoreTextTimeout);
     }
     disposeScoreText();
-    scoreText = createCubeText(String(score), scene, {
+    scoreText = new CubeText(String(score), scene, {
       cubeSize: 0.03,
       spacing: 0.008,
       color: 0xffffff,

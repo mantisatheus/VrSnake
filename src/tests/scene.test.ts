@@ -22,7 +22,7 @@ import {
   createSnakeOutline,
   createSnakeSegment,
 } from "../scene.ts";
-import { createCubeText } from "../cube-text.ts";
+import { CubeText } from "../cube-text.ts";
 
 describe("createSceneFoundation", () => {
   it("uses a gray scene background", () => {
@@ -73,13 +73,14 @@ describe("createSceneFoundation", () => {
 describe("snake scene objects", () => {
   it("creates text from a set of cubes and adds it to the scene", () => {
     const scene = new Scene();
-    const text = createCubeText("A", scene, {
+    const text = new CubeText("A", scene, {
       cubeSize: 0.08,
       spacing: 0.02,
       color: 0xff0000,
       position: { x: 1, y: 2, z: -3 },
     });
 
+    expect(text).toBeInstanceOf(CubeText);
     expect(text).toBeInstanceOf(Group);
     expect(text.name).toBe("VrSnake cube text");
     expect(text.position.toArray()).toEqual([1, 2, -3]);

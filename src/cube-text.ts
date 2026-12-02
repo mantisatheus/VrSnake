@@ -4,6 +4,7 @@ import {
   Mesh,
   Vector3,
   type ColorRepresentation,
+  type Object3D,
   type Scene,
 } from "three";
 import { createToonMaterial } from "./scene.ts";
@@ -54,112 +55,120 @@ const cubeTextFont: Readonly<Record<string, readonly string[]>> = {
   "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
 };
 
-export function createCubeText(
-  text: string,
-  scene: Scene,
-  options: CubeTextOptions = {},
-): Group {
-  const cubeSize = options.cubeSize ?? 0.05;
-  const spacing = options.spacing ?? 0.01;
-  const characterWidth = 5 * (cubeSize + spacing) - spacing;
-  const characterStep = characterWidth + spacing;
-  const normalizedText = text.toUpperCase();
-  const textWidth =
-    normalizedText.length * characterWidth +
-    (normalizedText.length - 1) * spacing;
-  const group = new Group();
-  group.name = "VrSnake cube text";
-  group.position.set(
-    options.position?.x ?? 0,
-    options.position?.y ?? 0,
-    options.position?.z ?? 0,
-  );
+export class CubeText extends Group {
+  private explosionInterval: ReturnType<typeof setInterval> | undefined;
+  private disposed = false;
+  private exploding = false;
 
-  normalizedText.split("").forEach((character, characterIndex) => {
-    const pattern = cubeTextFont[character];
-    if (!pattern) {
-      return;
-    }
-    const characterOffset =
-      characterIndex * characterStep - textWidth / 2;
+  constructor(text: string, scene: Scene, options: CubeTextOptions = {}) {
+    super();
+    const cubeSize = options.cubeSize ?? 0.05;
+    const spacing = options.spacing ?? 0.01;
+    const characterWidth = 5 * (cubeSize + spacing) - spacing;
+    const characterStep = characterWidth + spacing;
+    const normalizedText = text.toUpperCase();
+    const textWidth =
+      normalizedText.length * characterWidth +
+      (normalizedText.length - 1) * spacing;
+    this.name = "VrSnake cube text";
+    this.position.set(
+      options.position?.x ?? 0,
+      options.position?.y ?? 0,
+      options.position?.z ?? 0,
+    );
 
-    pattern.forEach((row, rowIndex) => {
-      [...row].forEach((pixel, columnIndex) => {
-        if (pixel !== "1") {
-          return;
-        }
-        const cube = new Mesh(
-          new BoxGeometry(cubeSize, cubeSize, cubeSize),
-          createToonMaterial(options.color ?? 0x75a7ff),
-        );
-        cube.name = "VrSnake cube text pixel";
-        cube.position.set(
-          characterOffset + columnIndex * (cubeSize + spacing),
-          (3 - rowIndex) * (cubeSize + spacing),
-          0,
-        );
-        group.add(cube);
+    normalizedText.split("").forEach((character, characterIndex) => {
+      const pattern = cubeTextFont[character];
+      if (!pattern) {
+        return;
+      }
+      const characterOffset =
+        characterIndex * characterStep - textWidth / 2;
+
+      pattern.forEach((row, rowIndex) => {
+        [...row].forEach((pixel, columnIndex) => {
+          if (pixel !== "1") {
+            return;
+          }
+          const cube = new Mesh(
+            new BoxGeometry(cubeSize, cubeSize, cubeSize),
+            createToonMaterial(options.color ?? 0x75a7ff),
+          );
+          cube.name = "VrSnake cube text pixel";
+          cube.position.set(
+            characterOffset + columnIndex * (cubeSize + spacing),
+            (3 - rowIndex) * (cubeSize + spacing),
+            0,
+          );
+          this.add(cube);
+        });
       });
     });
-  });
 
-  scene.add(group);
-  return group;
-}
+    scene.add(this);
+  }
 
-export function explodeCubeText(group: Group): () => void {
-  const cubes = group.children.filter(
-    (child): child is Mesh => child instanceof Mesh,
-  );
-  const velocities = cubes.map((cube) => {
-    const direction = new Vector3(cube.position.x, cube.position.y, 0);
-    if (direction.lengthSq() === 0) {
-      direction.set(Math.random() - 0.5, Math.random() - 0.5, 0);
+  override remove(...objects: Object3D[]): this {
+    if (objects.length > 0) {
+      return super.remove(...objects);
     }
-    direction.normalize();
-    direction.z = 0.35;
-    direction.normalize();
-    return direction.multiplyScalar(Math.random() * 0.5);
-  });
+    this.explode();
+    return this;
+  }
 
-  let elapsed = 0;
-  let interval: ReturnType<typeof setInterval> | undefined;
-  let disposed = false;
-  const dispose = () => {
-    if (disposed) {
+  dispose(): void {
+    if (this.disposed) {
       return;
     }
-    disposed = true;
-    if (interval !== undefined) {
-      clearInterval(interval);
+    this.disposed = true;
+    this.exploding = false;
+    if (this.explosionInterval !== undefined) {
+      clearInterval(this.explosionInterval);
+      this.explosionInterval = undefined;
     }
-    disposeCubeText(group);
-  };
+    this.removeFromParent();
+    for (const child of [...this.children]) {
+      if (!(child instanceof Mesh)) {
+        continue;
+      }
+      child.geometry.dispose();
+      if (Array.isArray(child.material)) {
+        child.material.forEach((material) => material.dispose());
+      } else {
+        child.material.dispose();
+      }
+    }
+  }
 
-  interval = setInterval(() => {
-    elapsed += 16;
-    for (const [index, cube] of cubes.entries()) {
-      cube.position.addScaledVector(velocities[index], 0.016);
+  private explode(): void {
+    if (this.disposed || this.exploding) {
+      return;
     }
-    if (elapsed >= 500) {
-      dispose();
-    }
-  }, 16);
+    this.exploding = true;
 
-  return dispose;
-}
+    const cubes = this.children.filter(
+      (child): child is Mesh => child instanceof Mesh,
+    );
+    const velocities = cubes.map((cube) => {
+      const direction = new Vector3(cube.position.x, cube.position.y, 0);
+      if (direction.lengthSq() === 0) {
+        direction.set(Math.random() - 0.5, Math.random() - 0.5, 0);
+      }
+      direction.normalize();
+      direction.z = 0.35;
+      direction.normalize();
+      return direction.multiplyScalar(Math.random() * 0.5);
+    });
 
-export function disposeCubeText(group: Group): void {
-  group.removeFromParent();
-  for (const child of [...group.children]) {
-    if (!(child instanceof Mesh)) {
-      continue;
-    }
-    child.geometry.dispose();
-    if (Array.isArray(child.material)) {
-      child.material.forEach((material) => material.dispose());
-    } else {
-      child.material.dispose();
-    }
+    let elapsed = 0;
+    this.explosionInterval = setInterval(() => {
+      elapsed += 16;
+      for (const [index, cube] of cubes.entries()) {
+        cube.position.addScaledVector(velocities[index], 0.016);
+      }
+      if (elapsed >= 500) {
+        this.dispose();
+      }
+    }, 16);
   }
 }
