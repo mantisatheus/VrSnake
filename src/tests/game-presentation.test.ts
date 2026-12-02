@@ -42,8 +42,12 @@ describe("game presentation", () => {
     const score = scene.getObjectByName("VrSnake game over score");
     const best = scene.getObjectByName("VrSnake game over best");
     const retry = scene.getObjectByName("VrSnake game over retry");
+    const quit = scene.getObjectByName("VrSnake game over quit");
     const retryHitArea = scene.getObjectByName(
       "VrSnake game over retry hit area",
+    );
+    const quitHitArea = scene.getObjectByName(
+      "VrSnake game over quit hit area",
     );
     expect(panel?.parent).toBe(scene);
     expect(camera.getObjectByName("VrSnake game over panel")).toBeUndefined();
@@ -51,15 +55,20 @@ describe("game presentation", () => {
     expect(score).toBeDefined();
     expect(best).toBeDefined();
     expect(retry).toBeDefined();
+    expect(quit).toBeDefined();
     expect(retryHitArea).toBeInstanceOf(Mesh);
+    expect(quitHitArea).toBeInstanceOf(Mesh);
     expect(retry?.parent).toBeInstanceOf(MenuButton);
+    expect(quit?.parent).toBeInstanceOf(MenuButton);
     expect(panel?.position.z).toBeCloseTo(-1.8);
     if (
       !(title instanceof CubeText) ||
       !(score instanceof CubeText) ||
       !(best instanceof CubeText) ||
       !(retry instanceof CubeText) ||
-      !(retryHitArea instanceof Mesh)
+      !(quit instanceof CubeText) ||
+      !(retryHitArea instanceof Mesh) ||
+      !(quitHitArea instanceof Mesh)
     ) {
       throw new Error("Game-over cube-text controls are missing.");
     }
@@ -67,6 +76,7 @@ describe("game presentation", () => {
     expect(score.text).toBe("SCORE: 4");
     expect(best.text).toBe("BEST: 8");
     expect(retry.text).toBe("RETRY");
+    expect(quit.text).toBe("QUIT");
     const titleCube = title.children[0];
     const scoreCube = score.children[0];
     if (

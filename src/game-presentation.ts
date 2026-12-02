@@ -27,6 +27,7 @@ export interface GamePresentation {
   setVisible(visible: boolean): void;
   updateHover(controllers: readonly Object3D[]): void;
   selectRetry(controller: Object3D): boolean;
+  selectQuit(controller: Object3D): boolean;
   dispose(): void;
 }
 
@@ -58,10 +59,12 @@ export function createGamePresentation(
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
   let gameOverPanel: Group | undefined;
   let retryButton: MenuButton | undefined;
+  let quitButton: MenuButton | undefined;
   let retrySelected = false;
+  let quitSelected = false;
   let retryExplosionTimeout: ReturnType<typeof setTimeout> | undefined;
-  const retryRaycaster = new Raycaster();
-  retryRaycaster.far = 4;
+  const gameOverRaycaster = new Raycaster();
+  gameOverRaycaster.far = 4;
 
   const disposeScoreText = () => {
     if (!scoreText) {
@@ -129,7 +132,9 @@ export function createGamePresentation(
     scene.remove(gameOverPanel);
     gameOverPanel = undefined;
     retryButton = undefined;
+    quitButton = undefined;
     retrySelected = false;
+    quitSelected = false;
   };
 
   const showGameOverPanel = (state: SnakeGameState) => {
@@ -189,6 +194,18 @@ export function createGamePresentation(
       position: { x: 0, y: -0.42, z: 0 },
     });
     gameOverPanel.add(retryButton);
+    quitButton = new MenuButton("QUIT", scene, {
+      labelName: "VrSnake game over quit",
+      hitAreaName: "VrSnake game over quit hit area",
+      width: 0.7,
+      height: 0.2,
+      depth: 0.1,
+      cubeSize: 0.018,
+      spacing: 0.003,
+      color: 0xffa500,
+      position: { x: 0, y: -0.68, z: 0 },
+    });
+    gameOverPanel.add(quitButton);
   };
 
   return {
@@ -217,21 +234,29 @@ export function createGamePresentation(
       }
     },
     updateHover(controllers) {
-      if (retryButton) {
-        MenuButton.updateHover([retryButton], controllers);
+      const buttons = [retryButton, quitButton].filter(
+        (button): button is MenuButton => button !== undefined,
+      );
+      if (buttons.length > 0) {
+        MenuButton.updateHover(buttons, controllers);
       }
     },
     selectRetry(controller) {
-      if (!retryButton || !gameOverPanel || retrySelected) {
+      if (
+        !retryButton ||
+        !gameOverPanel ||
+        retrySelected ||
+        quitSelected
+      ) {
         return false;
       }
       controller.updateWorldMatrix(true, false);
-      retryRaycaster.set(
+      gameOverRaycaster.set(
         controller.getWorldPosition(new Vector3()),
         getControllerForward(controller),
       );
       gameOverPanel.updateWorldMatrix(true, true);
-      if (!retryButton.isHitBy(retryRaycaster)) {
+      if (!retryButton.isHitBy(gameOverRaycaster)) {
         return false;
       }
 
@@ -247,6 +272,23 @@ export function createGamePresentation(
         retryExplosionTimeout = undefined;
         disposeGameOverPanel();
       }, CUBE_TEXT_EXPLOSION_DURATION_MS);
+      return true;
+    },
+    selectQuit(controller) {
+      if (!quitButton || !gameOverPanel || retrySelected || quitSelected) {
+        return false;
+      }
+      controller.updateWorldMatrix(true, false);
+      gameOverRaycaster.set(
+        controller.getWorldPosition(new Vector3()),
+        getControllerForward(controller),
+      );
+      gameOverPanel.updateWorldMatrix(true, true);
+      if (!quitButton.isHitBy(gameOverRaycaster)) {
+        return false;
+      }
+
+      quitSelected = true;
       return true;
     },
     dispose() {

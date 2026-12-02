@@ -2,7 +2,7 @@
 
 Goal: provide an accessible menu flow for starting and managing game runs.
 
-Status: M4-01 through M4-03, M4-05 through M4-14 are complete. M4-04 is not approved.
+Status: M4-01 through M4-03, M4-05 through M4-15 are complete. M4-04 is not approved.
 
 Checklist boxes track implementation completion.
 
@@ -123,6 +123,7 @@ Acceptance criteria:
 8. M4-08: Add controller A and B run controls.
 9. M4-09: Place the main menu in world space.
 10. M4-10: Start the game only after selecting Play.
+11. M4-15: Add Quit to the game-over menu.
 
 ## M4-07: Build the 3D vertical main menu
 
@@ -258,6 +259,22 @@ Acceptance Criteria:
 
 - The project and lockfile report `0.0.0-alpha.0`.
 - The main-menu version label displays the current package version.
+- Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
+
+## M4-15: Add Quit to the game-over menu
+
+Approval: Approved.
+
+- [x] Add a controller-selectable Quit button to the game-over panel.
+- [x] Leave the active XR session when Quit is selected.
+- [x] Prevent repeated Quit selections from triggering duplicate exits.
+- [x] Test game-over Quit selection and exit behavior.
+
+Acceptance Criteria:
+
+- The game-over panel exposes Retry and Quit actions.
+- Selecting Quit leaves the immersive session without restarting the run.
+- Repeated controller selections trigger only one exit action.
 - Focused tests, `npm run test`, `npm run check`, and `npm run build` pass.
 
 Follow the project-wide Basic Rules and Task Workflow in `.github/copilot-instructions.md`. The user may approve multiple task IDs together; approval does not mark checklist items complete. Implement approved tasks sequentially, validating and committing each task separately.

@@ -184,7 +184,7 @@ describe("XR snake gameplay", () => {
     controller.updateMatrixWorld(true);
     dispatchSelect(controller);
 
-    expect(explode).toHaveLength(4);
+    expect(explode).toHaveLength(5);
     explode.forEach((spy) => expect(spy).toHaveBeenCalledOnce());
     expect(gameplay.getState()).toMatchObject({
       score: 0,
@@ -201,6 +201,46 @@ describe("XR snake gameplay", () => {
     expect(
       foundation.scene.getObjectByName("VrSnake game over panel"),
     ).toBeUndefined();
+    gameplay.stop();
+  });
+
+  it("exits XR when Quit is selected from the game-over menu", () => {
+    vi.useFakeTimers();
+    const foundation = createSceneFoundation();
+    const controller = new Group();
+    foundation.scene.add(controller);
+    const onExit = vi.fn();
+    const gameplay = createGameplay(foundation.scene, [controller], {
+      random: () => 0,
+      onExit,
+    });
+
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.selectDirection("negativeY");
+    vi.advanceTimersByTime(10_500);
+
+    expect(gameplay.getState().status).toBe("game-over");
+    const quitHitArea = foundation.scene.getObjectByName(
+      "VrSnake game over quit hit area",
+    );
+    expect(quitHitArea).toBeDefined();
+    if (!quitHitArea) {
+      throw new Error("Game-over quit hit area is missing.");
+    }
+
+    const controllerPosition = foundation.camera.getWorldPosition(new Vector3());
+    const quitPosition = quitHitArea.getWorldPosition(new Vector3());
+    controller.position.copy(controllerPosition);
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      quitPosition.sub(controllerPosition).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+    dispatchSelect(controller);
+    dispatchSelect(controller);
+
+    expect(onExit).toHaveBeenCalledOnce();
+    expect(gameplay.getState().status).toBe("game-over");
     gameplay.stop();
   });
 

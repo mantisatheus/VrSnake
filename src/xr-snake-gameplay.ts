@@ -177,6 +177,10 @@ export function createXRSnakeGameplay(
           if (state.status === "game-over") {
             if (presentation.selectRetry(controller)) {
               restartRun();
+            } else if (presentation.selectQuit(controller)) {
+              gameLoop.stop();
+              previewRay.visible = false;
+              options.onExit?.();
             }
             return;
           }
