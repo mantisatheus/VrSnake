@@ -89,6 +89,52 @@ describe("XR snake gameplay", () => {
     });
   });
 
+  it("restarts the run when the scene-level game-over retry text is selected", () => {
+    vi.useFakeTimers();
+    const foundation = createSceneFoundation();
+    const controller = new Group();
+    foundation.scene.add(controller);
+    const gameplay = createGameplay(foundation.scene, [controller], {
+      random: () => 0,
+    });
+
+    gameplay.start(new EventTarget() as unknown as XRSession);
+    gameplay.selectDirection("negativeY");
+    vi.advanceTimersByTime(10_500);
+
+    expect(gameplay.getState().status).toBe("game-over");
+    const retryHitArea = foundation.scene.getObjectByName(
+      "VrSnake game over retry hit area",
+    );
+    expect(retryHitArea).toBeDefined();
+    if (!retryHitArea) {
+      throw new Error("Game-over retry hit area is missing.");
+    }
+
+    const controllerPosition = foundation.camera.getWorldPosition(new Vector3());
+    const retryPosition = retryHitArea.getWorldPosition(new Vector3());
+    controller.position.copy(controllerPosition);
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      retryPosition.sub(controllerPosition).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+    dispatchSelect(controller);
+
+    expect(gameplay.getState()).toMatchObject({
+      score: 0,
+      status: "playing",
+      snake: {
+        segments: [{ x: 0, y: 20, z: 0 }],
+        direction: "positiveX",
+      },
+    });
+    expect(
+      foundation.scene.getObjectByName("VrSnake game over panel"),
+    ).toBeUndefined();
+    gameplay.stop();
+  });
+
   it("uses controller B to pause or resume and A to exit", () => {
     vi.useFakeTimers();
     const source = {
@@ -185,7 +231,9 @@ describe("XR snake gameplay", () => {
     vi.useFakeTimers();
     const foundation = createSceneFoundation();
     const controller = new Group();
-    const gameplay = createGameplay(foundation.scene, [controller]);
+    const gameplay = createGameplay(foundation.scene, [controller], {
+      random: () => 0,
+    });
     gameplay.start(new EventTarget() as unknown as XRSession);
     controller.quaternion.setFromUnitVectors(
       new Vector3(0, 0, -1),

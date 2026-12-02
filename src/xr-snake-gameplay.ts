@@ -122,6 +122,13 @@ export function createXRSnakeGameplay(
     random,
     syncGameState,
   );
+  const restartRun = () => {
+    const freshState = createSnakeGameState(persistedBestScore, random);
+    gameLoop.restart(freshState);
+    syncGameState(freshState);
+    gameLoop.start();
+    previewRay.visible = true;
+  };
   const runControls = createControllerRunControls({
     onB: () => {
       if (gameLoop.getState().status === "paused") {
@@ -152,7 +159,14 @@ export function createXRSnakeGameplay(
       }
       const removeListeners = controllers.map((controller) =>
         attachControllerDirectionSelect(controller, (direction) => {
-          if (gameLoop.getState().status !== "playing") {
+          const state = gameLoop.getState();
+          if (state.status === "game-over") {
+            if (presentation.selectRetry(controller)) {
+              restartRun();
+            }
+            return;
+          }
+          if (state.status !== "playing") {
             return;
           }
           previewDirection = direction;
@@ -200,11 +214,7 @@ export function createXRSnakeGameplay(
       syncPreviewRay(gameLoop.getState().snake);
     },
     restart() {
-      const freshState = createSnakeGameState(persistedBestScore, random);
-      gameLoop.restart(freshState);
-      syncGameState(freshState);
-      gameLoop.start();
-      previewRay.visible = true;
+      restartRun();
     },
     returnToMenu() {
       gameLoop.stop();

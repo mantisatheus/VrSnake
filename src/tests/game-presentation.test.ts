@@ -7,9 +7,11 @@ import {
   MeshToonMaterial,
   PerspectiveCamera,
   Scene,
+  Vector3,
 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SnakeGameState } from "../snake-game.ts";
+import { CubeText } from "../cube-text.ts";
 import { createGamePresentation } from "../game-presentation.ts";
 
 afterEach(() => {
@@ -18,6 +20,78 @@ afterEach(() => {
 });
 
 describe("game presentation", () => {
+  it("shows a scene-level game-over panel with colored text and a selectable retry", () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera();
+    scene.add(camera);
+    const presentation = createGamePresentation(scene);
+    const state: SnakeGameState = {
+      snake: { segments: [{ x: 0, y: 0, z: 0 }], direction: "positiveX" },
+      target: { x: 3, y: 2, z: -4 },
+      score: 4,
+      bestScore: 8,
+      status: "playing",
+    };
+
+    presentation.sync(state);
+    presentation.sync({ ...state, status: "game-over" });
+
+    const panel = scene.getObjectByName("VrSnake game over panel");
+    const title = scene.getObjectByName("VrSnake game over title");
+    const score = scene.getObjectByName("VrSnake game over score");
+    const best = scene.getObjectByName("VrSnake game over best");
+    const retry = scene.getObjectByName("VrSnake game over retry");
+    const retryHitArea = scene.getObjectByName(
+      "VrSnake game over retry hit area",
+    );
+    expect(panel?.parent).toBe(scene);
+    expect(camera.getObjectByName("VrSnake game over panel")).toBeUndefined();
+    expect(title).toBeDefined();
+    expect(score).toBeDefined();
+    expect(best).toBeDefined();
+    expect(retry).toBeDefined();
+    expect(retryHitArea).toBeInstanceOf(Mesh);
+    expect(panel?.position.z).toBeCloseTo(-1.8);
+    if (
+      !(title instanceof CubeText) ||
+      !(score instanceof CubeText) ||
+      !(best instanceof CubeText) ||
+      !(retry instanceof CubeText) ||
+      !(retryHitArea instanceof Mesh)
+    ) {
+      throw new Error("Game-over cube-text controls are missing.");
+    }
+    expect(title.text).toBe("GAME OVER");
+    expect(score.text).toBe("SCORE: 4");
+    expect(best.text).toBe("BEST: 8");
+    expect(retry.text).toBe("RETRY");
+    const titleCube = title.children[0];
+    const scoreCube = score.children[0];
+    if (
+      !(titleCube instanceof Mesh) ||
+      !(titleCube.material instanceof MeshToonMaterial) ||
+      !(scoreCube instanceof Mesh) ||
+      !(scoreCube.material instanceof MeshToonMaterial)
+    ) {
+      throw new Error("Game-over cube text is missing its toon material.");
+    }
+    expect(titleCube.material.color.getHex()).toBe(0xff0000);
+    expect(scoreCube.material.color.getHex()).toBe(0xffa500);
+
+    const controller = new Group();
+    scene.add(controller);
+    controller.position.set(0, 0, 0);
+    const retryPosition = retryHitArea.getWorldPosition(new Vector3());
+    controller.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, -1),
+      retryPosition.clone().sub(controller.position).normalize(),
+    );
+    controller.updateMatrixWorld(true);
+
+    expect(presentation.selectRetry(controller)).toBe(true);
+    presentation.dispose();
+  });
+
   it("shows the score for one second, then explodes its cubes outward", () => {
     vi.useFakeTimers();
     vi.spyOn(Math, "random").mockReturnValue(0.5);

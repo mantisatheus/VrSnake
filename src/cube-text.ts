@@ -43,6 +43,7 @@ const cubeTextFont: Readonly<Record<string, readonly string[]>> = {
   X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
   Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
   Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+  ":": ["00000", "00100", "00100", "00000", "00100", "00100", "00000"],
   "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
   "2": ["01110", "10001", "00001", "01110", "10000", "10000", "11111"],
@@ -56,6 +57,7 @@ const cubeTextFont: Readonly<Record<string, readonly string[]>> = {
 };
 
 export class CubeText extends Group {
+  readonly text: string;
   private explosionInterval: ReturnType<typeof setInterval> | undefined;
   private disposed = false;
   private exploding = false;
@@ -67,6 +69,7 @@ export class CubeText extends Group {
     const characterWidth = 5 * (cubeSize + spacing) - spacing;
     const characterStep = characterWidth + spacing;
     const normalizedText = text.toUpperCase();
+    this.text = normalizedText;
     const textWidth =
       normalizedText.length * characterWidth +
       (normalizedText.length - 1) * spacing;

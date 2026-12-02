@@ -1,19 +1,28 @@
 import {
   BoxGeometry,
+  DoubleSide,
   EdgesGeometry,
+  Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
+  Quaternion,
+  Raycaster,
+  Vector3,
+  type Object3D,
   type Scene,
 } from "three";
 import { GRID_CELL_SIZE_METERS, type GridPosition } from "./game-state.ts";
 import { CubeText } from "./cube-text.ts";
+import { getControllerForward } from "./controller-direction.ts";
 import { createToonMaterial } from "./scene.ts";
 import type { SnakeGameState } from "./snake-game.ts";
 
 export interface GamePresentation {
   sync(state: SnakeGameState): void;
+  selectRetry(controller: Object3D): boolean;
   dispose(): void;
 }
 
@@ -43,6 +52,10 @@ export function createGamePresentation(
   let previousScore: number | undefined;
   let scoreText: CubeText | undefined;
   let scoreTextTimeout: ReturnType<typeof setTimeout> | undefined;
+  let gameOverPanel: Group | undefined;
+  let retryHitArea: Mesh<BoxGeometry, MeshBasicMaterial> | undefined;
+  const retryRaycaster = new Raycaster();
+  retryRaycaster.far = 4;
 
   const disposeScoreText = () => {
     if (!scoreText) {
@@ -85,21 +98,123 @@ export function createGamePresentation(
     }, 1000);
   };
 
+  const disposeGameOverPanel = () => {
+    if (!gameOverPanel) {
+      return;
+    }
+    for (const child of [...gameOverPanel.children]) {
+      if (child instanceof CubeText) {
+        child.dispose();
+      } else if (child instanceof Mesh) {
+        child.geometry.dispose();
+        if (Array.isArray(child.material)) {
+          child.material.forEach((material) => material.dispose());
+        } else {
+          child.material.dispose();
+        }
+      }
+    }
+    scene.remove(gameOverPanel);
+    gameOverPanel = undefined;
+    retryHitArea = undefined;
+  };
+
+  const showGameOverPanel = (state: SnakeGameState) => {
+    const camera = scene.children.find(
+      (child): child is PerspectiveCamera =>
+        child instanceof PerspectiveCamera,
+    );
+    if (!camera) {
+      return;
+    }
+
+    camera.updateWorldMatrix(true, false);
+    const cameraPosition = camera.getWorldPosition(new Vector3());
+    const cameraRotation = camera.getWorldQuaternion(new Quaternion());
+    const cameraForward = new Vector3(0, 0, -1).applyQuaternion(cameraRotation);
+    gameOverPanel = new Group();
+    gameOverPanel.name = "VrSnake game over panel";
+    gameOverPanel.position.copy(
+      cameraPosition.addScaledVector(cameraForward, 1.8),
+    );
+    gameOverPanel.quaternion.copy(cameraRotation);
+    scene.add(gameOverPanel);
+
+    const addText = (text: string, name: string, y: number, color: number) => {
+      const label = new CubeText(text, scene, {
+        cubeSize: 0.018,
+        spacing: 0.003,
+        color,
+      });
+      label.name = name;
+      label.position.y = y;
+      gameOverPanel?.add(label);
+    };
+
+    addText("GAME OVER", "VrSnake game over title", 0.38, 0xff0000);
+    addText(
+      `SCORE: ${state.score}`,
+      "VrSnake game over score",
+      0.12,
+      0xffa500,
+    );
+    addText(
+      `BEST: ${state.bestScore}`,
+      "VrSnake game over best",
+      -0.1,
+      0xffa500,
+    );
+    addText("RETRY", "VrSnake game over retry", -0.42, 0xffa500);
+
+    retryHitArea = new Mesh(
+      new BoxGeometry(0.7, 0.2, 0.1),
+      new MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        side: DoubleSide,
+        transparent: true,
+        opacity: 0,
+      }),
+    );
+    retryHitArea.name = "VrSnake game over retry hit area";
+    retryHitArea.position.set(0, -0.42, 0);
+    gameOverPanel.add(retryHitArea);
+  };
+
   return {
     sync(state) {
       syncTargetPosition(target.position, state.target);
       if (previousScore === undefined) {
         previousScore = state.score;
-      } else if (state.score > previousScore) {
+      } else if (state.score > previousScore && state.status !== "game-over") {
         showScoreText(state.score);
       }
       previousScore = state.score;
+
+      if (state.status === "game-over" && !gameOverPanel) {
+        showGameOverPanel(state);
+      } else if (state.status !== "game-over") {
+        disposeGameOverPanel();
+      }
+    },
+    selectRetry(controller) {
+      if (!retryHitArea || !gameOverPanel) {
+        return false;
+      }
+      controller.updateWorldMatrix(true, false);
+      retryRaycaster.set(
+        controller.getWorldPosition(new Vector3()),
+        getControllerForward(controller),
+      );
+      gameOverPanel.updateWorldMatrix(true, true);
+      return retryRaycaster.intersectObject(retryHitArea, false).length > 0;
     },
     dispose() {
       if (scoreTextTimeout) {
         clearTimeout(scoreTextTimeout);
       }
       disposeScoreText();
+      disposeGameOverPanel();
       scene.remove(target);
       target.geometry.dispose();
       target.material.dispose();
